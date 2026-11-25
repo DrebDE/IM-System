@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Data access layer, domain models and business services (no UI). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ConsignmentStore.Core</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The single source of truth for the database schema and demo data lives in /database. -->
+    <EmbeddedResource Include="..\..\database\schema.sql" LogicalName="ConsignmentStore.Core.schema.sql" Link="Data\schema.sql" />
+    <EmbeddedResource Include="..\..\database\sample-data.sql" LogicalName="ConsignmentStore.Core.sample-data.sql" Link="Data\sample-data.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ConsignmentStore.Tests" />
+  </ItemGroup>
+
+</Project>
