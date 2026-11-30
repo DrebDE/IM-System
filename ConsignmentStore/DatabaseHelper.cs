@@ -14,7 +14,7 @@ public class DatabaseHelper
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "ConsignmentStore");
             Directory.CreateDirectory(appFolder);
-            dbPath = Path.Combine(appFolder, "consignment_store.db");
+            dbPath = Path.Combine(appFolder, "consignment_ph.db");
         }
         else
         {
@@ -273,12 +273,12 @@ public class DatabaseHelper
         cmd.Transaction = tx;
         cmd.CommandText =
             "INSERT INTO ConsignmentItems (ItemCode, SellerName, ItemName, Category, Price, CommissionRate, StoreCommission, SellerPayout, Status, SoldAt, PaidAt, PaymentMethod, CreatedAt) VALUES " +
-            "('CS-101', 'Maria Santos', 'Leather Handbag', 'Accessories', 80.00, 20.00, 16.00, 64.00, 'Paid', $y, $y, 'Cash', $y), " +
-            "('CS-102', 'James Carter', 'Oak Side Table', 'Furniture', 110.00, 25.00, 27.50, 82.50, 'Paid', $y, $now, 'Check', $y), " +
-            "('CS-103', 'Priya Patel', 'Ceramic Vase', 'Home Decor', 10.05, 10.00, 1.01, 9.04, 'Unpaid', $now, NULL, NULL, $y), " +
-            "('CS-104', 'Maria Santos', 'Denim Jacket', 'Clothing', 50.00, 20.00, 10.00, 40.00, 'Unpaid', $now, NULL, NULL, $now), " +
-            "('CS-105', 'Tom Nguyen', 'Mountain Bike', 'Sports', 250.00, 20.00, 50.00, 200.00, 'Available', NULL, NULL, NULL, $now), " +
-            "('CS-106', 'James Carter', 'Vintage Camera', 'Electronics', 65.00, 25.00, 16.25, 48.75, 'Available', NULL, NULL, NULL, $now);";
+            "('CS-101', 'Maria Santos', 'Leather Handbag', 'Accessories', 1500.00, 20.00, 300.00, 1200.00, 'Paid', $y, $y, 'E-Wallet', $y), " +
+            "('CS-102', 'Juan Dela Cruz', 'Oak Side Table', 'Furniture', 2200.00, 25.00, 550.00, 1650.00, 'Paid', $y, $now, 'Bank Transfer', $y), " +
+            "('CS-103', 'Ana Reyes', 'Ceramic Vase', 'Home Decor', 450.00, 10.00, 45.00, 405.00, 'Unpaid', $now, NULL, NULL, $y), " +
+            "('CS-104', 'Maria Santos', 'Denim Jacket', 'Clothing', 850.00, 20.00, 170.00, 680.00, 'Unpaid', $now, NULL, NULL, $now), " +
+            "('CS-105', 'Carlo Mendoza', 'Mountain Bike', 'Sports', 4500.00, 20.00, 900.00, 3600.00, 'Available', NULL, NULL, NULL, $now), " +
+            "('CS-106', 'Juan Dela Cruz', 'Vintage Camera', 'Electronics', 1800.00, 25.00, 450.00, 1350.00, 'Available', NULL, NULL, NULL, $now);";
 
         cmd.Parameters.AddWithValue("$y", yesterday);
         cmd.Parameters.AddWithValue("$now", now);
