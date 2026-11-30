@@ -33,7 +33,9 @@ public partial class Form1 : Form
     {
         cmbCategory.Items.AddRange(new object[]
         {
-            "Accessories", "Clothing", "Electronics", "Furniture", "Home Decor", "Sports", "Other"
+            "Sneakers & Shoes", "Bags & Wallets", "Clothes & Streetwear",
+            "Watches & Jewelry", "Gadgets & Tech", "Collectibles & Toys",
+            "Home & Decor", "Others"
         });
         cmbCategory.SelectedIndex = 0;
 
@@ -195,7 +197,7 @@ public partial class Form1 : Form
         txtItemCode.Text = item.ItemCode;
         txtItemName.Text = item.ItemName;
         txtSellerName.Text = item.SellerName;
-        cmbCategory.SelectedItem = cmbCategory.Items.Contains(item.Category) ? item.Category : "Other";
+        cmbCategory.SelectedItem = cmbCategory.Items.Contains(item.Category) ? item.Category : "Others";
         txtPrice.Text = item.Price.ToString("0.00", NumCulture);
         txtRate.Text = item.CommissionRate.ToString("0.##", NumCulture);
 
@@ -331,7 +333,7 @@ public partial class Form1 : Form
         item.ItemCode = txtItemCode.Text.Trim();
         item.ItemName = txtItemName.Text.Trim();
         item.SellerName = txtSellerName.Text.Trim();
-        item.Category = cmbCategory.SelectedItem?.ToString() ?? "Other";
+        item.Category = cmbCategory.SelectedItem?.ToString() ?? "Others";
         item.Price = price;
         item.CommissionRate = rate;
         return true;
