@@ -5,8 +5,10 @@ namespace ConsignmentStore;
 
 /// <summary>
 /// Single-screen Consignment Store & Payout System.
-/// Left side: Add/Update/Delete items and record Sales & Seller Payouts.
-/// Right side: Search, filter by status, and view all consignment records in a read-only table.
+/// Top: Store summary totals and search/status filter bar.
+/// Middle: Full-width read-only table of all consignment items.
+/// Bottom-Left: Add/Update/Delete item & seller form.
+/// Bottom-Right: Record sales and seller payouts.
 /// </summary>
 public partial class Form1 : Form
 {
@@ -184,12 +186,12 @@ public partial class Form1 : Form
         {
             var (commission, payout) = DatabaseHelper.CalculateSplit(price, rate);
             lblSplitPreview.Text =
-                $"Store Commission: {commission.ToString("C2", UsCulture)}\n" +
+                $"Commission: {commission.ToString("C2", UsCulture)}\n" +
                 $"Seller Payout: {payout.ToString("C2", UsCulture)}";
         }
         else
         {
-            lblSplitPreview.Text = "Store Commission: $0.00\nSeller Payout: $0.00";
+            lblSplitPreview.Text = "Commission: $0.00\nSeller Payout: $0.00";
         }
     }
 
@@ -279,6 +281,7 @@ public partial class Form1 : Form
         txtRate.Text = "20";
 
         SetInputFieldsReadOnly(false);
+        lblSelectedInfo.Text = "Click a row in the table above to mark an Available item as Sold, or pay an Unpaid seller.";
         UpdateSplitPreview();
         UpdateButtonStates();
     }
@@ -338,6 +341,9 @@ public partial class Form1 : Form
 
         // Only Available items can be edited; Sold (Unpaid) and Paid records stay locked.
         SetInputFieldsReadOnly(item.Status != "Available");
+        lblSelectedInfo.Text =
+            $"Selected: {item.ItemCode} - {item.ItemName} ({item.SellerName})\n" +
+            $"Status: {item.Status}  |  Seller Payout: {item.SellerPayout.ToString("C2", UsCulture)}";
         UpdateSplitPreview();
         UpdateButtonStates();
     }

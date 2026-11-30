@@ -8,7 +8,7 @@ A clean, single-screen Windows Forms application for managing consignment store 
 - `database/schema.sql` — SQLite table definition (`ConsignmentItems`)
 - `ConsignmentStore/ConsignmentItem.cs` — Data model representing one row in the table
 - `ConsignmentStore/DatabaseHelper.cs` — SQLite connection + parameterized SQL queries (Add, Update, Delete, Search, Mark as Sold, Mark as Paid)
-- `ConsignmentStore/Form1.cs` & `Form1.Designer.cs` — Single Windows Forms screen (left form + right table)
+- `ConsignmentStore/Form1.cs` & `Form1.Designer.cs` — Single Windows Forms screen (top summary/search bar, full-width table in the middle, horizontal item form on bottom-left, sale & payout panel on bottom-right)
 - `ConsignmentStore/Program.cs` — App entry point that initializes SQLite and opens `Form1`
 
 ## How to Open and Run in Visual Studio
