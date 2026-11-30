@@ -4,16 +4,17 @@ using ConsignmentStore.WinForms.Views;
 
 namespace ConsignmentStore.WinForms.Forms;
 
-/// <summary>Basic Windows Forms main window with standard navigation and six screens.</summary>
+/// <summary>Main Windows Forms window with a simple MenuStrip, TabControl, and StatusStrip.</summary>
 public partial class MainForm : Form
 {
     private readonly AppServices? _services;
     private readonly bool _isCustomDatabase;
-    private readonly Dictionary<string, UserControl> _views = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, Button> _navButtons = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TabPage> _tabs = new Dictionary<string, TabPage>(StringComparer.Ordinal);
+    private readonly Dictionary<string, UserControl> _views = new Dictionary<string, UserControl>(StringComparer.Ordinal);
     private string _currentViewKey = ViewKeys.Dashboard;
+    private bool _suppressTabEvent;
 
-    /// <summary>Parameterless constructor for Windows Forms Designer compatibility.</summary>
+    /// <summary>Parameterless constructor so Visual Studio Windows Forms Designer can open this form.</summary>
     public MainForm()
     {
         InitializeComponent();
@@ -22,71 +23,72 @@ public partial class MainForm : Form
     public MainForm(AppServices services, bool isCustomDatabase = false)
         : this()
     {
-        _services = services ?? throw new ArgumentNullException(nameof(services));
-        _isCustomDatabase = isCustomDatabase;
-
-        _navButtons[ViewKeys.Dashboard] = btnNavDashboard;
-        _navButtons[ViewKeys.Sellers] = btnNavSellers;
-        _navButtons[ViewKeys.Inventory] = btnNavInventory;
-        _navButtons[ViewKeys.Sales] = btnNavSales;
-        _navButtons[ViewKeys.Payouts] = btnNavPayouts;
-        _navButtons[ViewKeys.Reports] = btnNavReports;
-
-        if (isCustomDatabase)
+        if (services == null)
         {
-            Text = $"Consignment Store Sales and Payout System - [{Path.GetFileName(services.Database.DatabasePath)}]";
-            lblDbNotice.Text = $"Custom DB: {Path.GetFileName(services.Database.DatabasePath)}";
-            lblDbNotice.Visible = true;
+            throw new ArgumentNullException(nameof(services));
         }
 
-        lblStatusDb.Text = $"Database: {Path.GetFileName(services.Database.DatabasePath)}"
-            + (isCustomDatabase ? " (Custom)" : " (Local AppData)");
+        _services = services;
+        _isCustomDatabase = isCustomDatabase;
 
-        InitializeViews();
+        string dbFileName = Path.GetFileName(services.Database.DatabasePath);
+        if (isCustomDatabase)
+        {
+            Text = $"Consignment Store Sales and Payout System - [{dbFileName}]";
+            lblStatusDb.Text = $"Database: {dbFileName} (Custom)";
+        }
+        else
+        {
+            lblStatusDb.Text = $"Database: {dbFileName} (Local AppData)";
+        }
+
+        SetupTabsAndViews();
         NavigateTo(ViewKeys.Dashboard);
     }
 
-    internal string CurrentViewKey => _currentViewKey;
-    internal DashboardView DashboardView => (DashboardView)_views[ViewKeys.Dashboard];
-    internal SellersView SellersView => (SellersView)_views[ViewKeys.Sellers];
-    internal InventoryView InventoryView => (InventoryView)_views[ViewKeys.Inventory];
-    internal SalesView SalesView => (SalesView)_views[ViewKeys.Sales];
-    internal PayoutsView PayoutsView => (PayoutsView)_views[ViewKeys.Payouts];
-    internal ReportsView ReportsView => (ReportsView)_views[ViewKeys.Reports];
+    internal string CurrentViewKey
+    {
+        get { return _currentViewKey; }
+    }
+
+    internal DashboardView DashboardView { get { return (DashboardView)_views[ViewKeys.Dashboard]; } }
+    internal SellersView SellersView { get { return (SellersView)_views[ViewKeys.Sellers]; } }
+    internal InventoryView InventoryView { get { return (InventoryView)_views[ViewKeys.Inventory]; } }
+    internal SalesView SalesView { get { return (SalesView)_views[ViewKeys.Sales]; } }
+    internal PayoutsView PayoutsView { get { return (PayoutsView)_views[ViewKeys.Payouts]; } }
+    internal ReportsView ReportsView { get { return (ReportsView)_views[ViewKeys.Reports]; } }
 
     public void NavigateTo(string viewKey, long? itemId = null)
     {
-        if (!_views.TryGetValue(viewKey, out UserControl? view))
+        if (!_tabs.ContainsKey(viewKey) || !_views.ContainsKey(viewKey))
         {
             return;
         }
 
         _currentViewKey = viewKey;
 
-        foreach (var (key, control) in _views)
+        _suppressTabEvent = true;
+        try
         {
-            control.Visible = key == viewKey;
+            tabMain.SelectedTab = _tabs[viewKey];
+        }
+        finally
+        {
+            _suppressTabEvent = false;
         }
 
-        view.BringToFront();
-
-        foreach (var (key, button) in _navButtons)
-        {
-            bool active = key == viewKey;
-            button.Font = new Font(Font, active ? FontStyle.Bold : FontStyle.Regular);
-        }
-
+        UserControl view = _views[viewKey];
         if (view is IAppView appView)
         {
             appView.RefreshView();
         }
 
-        if (viewKey == ViewKeys.Sales && itemId is { } targetItemId && view is SalesView salesView)
+        if (viewKey == ViewKeys.Sales && itemId.HasValue && view is SalesView salesView)
         {
-            salesView.PreselectItem(targetItemId);
+            salesView.PreselectItem(itemId.Value);
         }
 
-        SetStatus($"Viewing {viewKey}.");
+        SetStatus("Viewing " + viewKey + ".");
     }
 
     public void RefreshCurrentView()
@@ -98,46 +100,63 @@ public partial class MainForm : Form
         }
     }
 
-    private void InitializeViews()
+    private void SetupTabsAndViews()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
 
-        var dashboard = new DashboardView();
-        var sellers = new SellersView();
-        var inventory = new InventoryView();
-        var sales = new SalesView();
-        var payouts = new PayoutsView();
-        var reports = new ReportsView();
+        DashboardView dashboard = new DashboardView();
+        SellersView sellers = new SellersView();
+        InventoryView inventory = new InventoryView();
+        SalesView sales = new SalesView();
+        PayoutsView payouts = new PayoutsView();
+        ReportsView reports = new ReportsView();
 
         dashboard.NavigateRequested += OnNavigateRequested;
         inventory.NavigateRequested += OnNavigateRequested;
-        sellers.DataChanged += (_, msg) => SetStatus(msg);
-        inventory.DataChanged += (_, msg) => SetStatus(msg);
-        sales.DataChanged += (_, msg) => SetStatus(msg);
-        payouts.DataChanged += (_, msg) => SetStatus(msg);
+        sellers.DataChanged += OnViewDataChanged;
+        inventory.DataChanged += OnViewDataChanged;
+        sales.DataChanged += OnViewDataChanged;
+        payouts.DataChanged += OnViewDataChanged;
 
-        RegisterView(ViewKeys.Dashboard, dashboard);
-        RegisterView(ViewKeys.Sellers, sellers);
-        RegisterView(ViewKeys.Inventory, inventory);
-        RegisterView(ViewKeys.Sales, sales);
-        RegisterView(ViewKeys.Payouts, payouts);
-        RegisterView(ViewKeys.Reports, reports);
+        AddViewToTab(ViewKeys.Dashboard, tabDashboard, dashboard);
+        AddViewToTab(ViewKeys.Sellers, tabSellers, sellers);
+        AddViewToTab(ViewKeys.Inventory, tabInventory, inventory);
+        AddViewToTab(ViewKeys.Sales, tabSales, sales);
+        AddViewToTab(ViewKeys.Payouts, tabPayouts, payouts);
+        AddViewToTab(ViewKeys.Reports, tabReports, reports);
     }
 
-    private void RegisterView(string key, UserControl view)
+    private void AddViewToTab(string key, TabPage tabPage, UserControl view)
     {
         view.Dock = DockStyle.Fill;
-        view.Visible = false;
-        if (_services is not null && view is IAppView appView)
+        if (_services != null && view is IAppView appView)
         {
             appView.Initialize(_services);
         }
 
-        pnlContent.Controls.Add(view);
+        tabPage.Controls.Add(view);
+        _tabs[key] = tabPage;
         _views[key] = view;
+    }
+
+    private void TabMain_SelectedIndexChanged(object? sender, EventArgs e)
+    {
+        if (_suppressTabEvent || tabMain.SelectedTab == null)
+        {
+            return;
+        }
+
+        foreach (KeyValuePair<string, TabPage> pair in _tabs)
+        {
+            if (pair.Value == tabMain.SelectedTab)
+            {
+                NavigateTo(pair.Key);
+                break;
+            }
+        }
     }
 
     private void OnNavigateRequested(object? sender, UI.NavigateEventArgs e)
@@ -145,17 +164,22 @@ public partial class MainForm : Form
         NavigateTo(e.ViewKey, e.ItemId);
     }
 
+    private void OnViewDataChanged(object? sender, string message)
+    {
+        SetStatus(message);
+    }
+
     private void SetStatus(string message)
     {
         lblStatusMessage.Text = message;
     }
 
-    private void NavDashboard_Click(object? sender, EventArgs e) => NavigateTo(ViewKeys.Dashboard);
-    private void NavSellers_Click(object? sender, EventArgs e) => NavigateTo(ViewKeys.Sellers);
-    private void NavInventory_Click(object? sender, EventArgs e) => NavigateTo(ViewKeys.Inventory);
-    private void NavSales_Click(object? sender, EventArgs e) => NavigateTo(ViewKeys.Sales);
-    private void NavPayouts_Click(object? sender, EventArgs e) => NavigateTo(ViewKeys.Payouts);
-    private void NavReports_Click(object? sender, EventArgs e) => NavigateTo(ViewKeys.Reports);
+    private void NavDashboard_Click(object? sender, EventArgs e) { NavigateTo(ViewKeys.Dashboard); }
+    private void NavSellers_Click(object? sender, EventArgs e) { NavigateTo(ViewKeys.Sellers); }
+    private void NavInventory_Click(object? sender, EventArgs e) { NavigateTo(ViewKeys.Inventory); }
+    private void NavSales_Click(object? sender, EventArgs e) { NavigateTo(ViewKeys.Sales); }
+    private void NavPayouts_Click(object? sender, EventArgs e) { NavigateTo(ViewKeys.Payouts); }
+    private void NavReports_Click(object? sender, EventArgs e) { NavigateTo(ViewKeys.Reports); }
 
     private void RefreshToolStripMenuItem_Click(object? sender, EventArgs e)
     {
@@ -169,12 +193,12 @@ public partial class MainForm : Form
 
     private void AboutToolStripMenuItem_Click(object? sender, EventArgs e)
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
 
-        using var dialog = new AboutDialog(_services.Database.DatabasePath, _isCustomDatabase);
+        using AboutDialog dialog = new AboutDialog(_services.Database.DatabasePath, _isCustomDatabase);
         dialog.ShowDialog(this);
     }
 }

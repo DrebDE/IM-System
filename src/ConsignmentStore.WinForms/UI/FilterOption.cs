@@ -1,10 +1,19 @@
 namespace ConsignmentStore.WinForms.UI;
 
-/// <summary>Represents a labeled option in a filter ComboBox (such as "All Sellers").</summary>
-internal sealed class FilterOption<T>(string label, T value)
+/// <summary>Represents one item inside a filter ComboBox (such as "All Sellers").</summary>
+internal sealed class FilterOption<T>
 {
-    public string Label { get; } = label;
-    public T Value { get; } = value;
+    public FilterOption(string label, T value)
+    {
+        Label = label;
+        Value = value;
+    }
 
-    public override string ToString() => Label;
+    public string Label { get; }
+    public T Value { get; }
+
+    public override string ToString()
+    {
+        return Label;
+    }
 }

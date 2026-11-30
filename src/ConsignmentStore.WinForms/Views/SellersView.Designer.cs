@@ -3,22 +3,36 @@ namespace ConsignmentStore.WinForms.Views;
 partial class SellersView
 {
     private System.ComponentModel.IContainer components = null;
-    private Panel pnlToolbar;
+    private Panel pnlLeft;
+    private GroupBox grpSellerInfo;
+    private Label lblFullName;
+    private TextBox txtFullName;
+    private Label lblPhone;
+    private TextBox txtPhone;
+    private Label lblEmail;
+    private TextBox txtEmail;
+    private Label lblCommission;
+    private TextBox txtCommission;
+    private Label lblRateNote;
+    private GroupBox grpActions;
+    private Button btnAddSeller;
+    private Button btnUpdateSeller;
+    private Button btnToggleActive;
+    private Button btnClearFields;
+    private GroupBox grpSelectedBalance;
+    private Label lblSelectedSellerName;
+    private Label lblSelectedBalance;
+    private Label lblSelectedStatus;
+    private Panel pnlRight;
+    private Panel pnlSearch;
     private Label lblSearch;
     private TextBox txtSearch;
-    private CheckBox chkIncludeInactive;
     private Button btnSearch;
-    private Button btnClear;
-    private Button btnAddSeller;
-    private Button btnEditSeller;
-    private Button btnToggleActive;
-    private SplitContainer splitSellers;
+    private Button btnShowAll;
+    private CheckBox chkIncludeInactive;
+    private SplitContainer splitRight;
     private Label lblNoSellers;
     private DataGridView gridSellers;
-    private Panel pnlSellerHeader;
-    private Label lblSelectedSellerName;
-    private Label lblSelectedSellerMeta;
-    private Label lblSelectedBalance;
     private TabControl tabSellerDetails;
     private TabPage tabInventory;
     private Label lblNoSellerItems;
@@ -32,7 +46,7 @@ partial class SellersView
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && components is not null)
+        if (disposing && (components != null))
         {
             components.Dispose();
         }
@@ -43,16 +57,28 @@ partial class SellersView
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
-        pnlToolbar = new Panel();
+        pnlLeft = new Panel();
+        grpSelectedBalance = new GroupBox();
+        lblSelectedStatus = new Label();
+        lblSelectedBalance = new Label();
+        lblSelectedSellerName = new Label();
+        grpActions = new GroupBox();
+        btnClearFields = new Button();
         btnToggleActive = new Button();
-        btnEditSeller = new Button();
+        btnUpdateSeller = new Button();
         btnAddSeller = new Button();
-        btnClear = new Button();
-        btnSearch = new Button();
-        chkIncludeInactive = new CheckBox();
-        txtSearch = new TextBox();
-        lblSearch = new Label();
-        splitSellers = new SplitContainer();
+        grpSellerInfo = new GroupBox();
+        lblRateNote = new Label();
+        txtCommission = new TextBox();
+        lblCommission = new Label();
+        txtEmail = new TextBox();
+        lblEmail = new Label();
+        txtPhone = new TextBox();
+        lblPhone = new Label();
+        txtFullName = new TextBox();
+        lblFullName = new Label();
+        pnlRight = new Panel();
+        splitRight = new SplitContainer();
         lblNoSellers = new Label();
         gridSellers = new DataGridView();
         tabSellerDetails = new TabControl();
@@ -65,15 +91,21 @@ partial class SellersView
         tabPayouts = new TabPage();
         lblNoSellerPayouts = new Label();
         gridSellerPayouts = new DataGridView();
-        pnlSellerHeader = new Panel();
-        lblSelectedBalance = new Label();
-        lblSelectedSellerMeta = new Label();
-        lblSelectedSellerName = new Label();
-        pnlToolbar.SuspendLayout();
-        ((System.ComponentModel.ISupportInitialize)splitSellers).BeginInit();
-        splitSellers.Panel1.SuspendLayout();
-        splitSellers.Panel2.SuspendLayout();
-        splitSellers.SuspendLayout();
+        pnlSearch = new Panel();
+        chkIncludeInactive = new CheckBox();
+        btnShowAll = new Button();
+        btnSearch = new Button();
+        txtSearch = new TextBox();
+        lblSearch = new Label();
+        pnlLeft.SuspendLayout();
+        grpSelectedBalance.SuspendLayout();
+        grpActions.SuspendLayout();
+        grpSellerInfo.SuspendLayout();
+        pnlRight.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)splitRight).BeginInit();
+        splitRight.Panel1.SuspendLayout();
+        splitRight.Panel2.SuspendLayout();
+        splitRight.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)gridSellers).BeginInit();
         tabSellerDetails.SuspendLayout();
         tabInventory.SuspendLayout();
@@ -82,192 +114,309 @@ partial class SellersView
         ((System.ComponentModel.ISupportInitialize)gridSellerSales).BeginInit();
         tabPayouts.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)gridSellerPayouts).BeginInit();
-        pnlSellerHeader.SuspendLayout();
+        pnlSearch.SuspendLayout();
         SuspendLayout();
 
-        // pnlToolbar
-        pnlToolbar.Controls.Add(btnToggleActive);
-        pnlToolbar.Controls.Add(btnEditSeller);
-        pnlToolbar.Controls.Add(btnAddSeller);
-        pnlToolbar.Controls.Add(btnClear);
-        pnlToolbar.Controls.Add(btnSearch);
-        pnlToolbar.Controls.Add(chkIncludeInactive);
-        pnlToolbar.Controls.Add(txtSearch);
-        pnlToolbar.Controls.Add(lblSearch);
-        pnlToolbar.Dock = DockStyle.Top;
-        pnlToolbar.Location = new Point(0, 0);
-        pnlToolbar.Name = "pnlToolbar";
-        pnlToolbar.Size = new Size(1000, 44);
-        pnlToolbar.TabIndex = 0;
+        // pnlLeft
+        pnlLeft.Controls.Add(grpSelectedBalance);
+        pnlLeft.Controls.Add(grpActions);
+        pnlLeft.Controls.Add(grpSellerInfo);
+        pnlLeft.Dock = DockStyle.Left;
+        pnlLeft.Location = new Point(0, 0);
+        pnlLeft.Name = "pnlLeft";
+        pnlLeft.Padding = new Padding(0, 0, 10, 0);
+        pnlLeft.Size = new Size(315, 620);
+        pnlLeft.TabIndex = 0;
+
+        // grpSellerInfo
+        grpSellerInfo.Controls.Add(lblRateNote);
+        grpSellerInfo.Controls.Add(txtCommission);
+        grpSellerInfo.Controls.Add(lblCommission);
+        grpSellerInfo.Controls.Add(txtEmail);
+        grpSellerInfo.Controls.Add(lblEmail);
+        grpSellerInfo.Controls.Add(txtPhone);
+        grpSellerInfo.Controls.Add(lblPhone);
+        grpSellerInfo.Controls.Add(txtFullName);
+        grpSellerInfo.Controls.Add(lblFullName);
+        grpSellerInfo.Location = new Point(0, 4);
+        grpSellerInfo.Name = "grpSellerInfo";
+        grpSellerInfo.Size = new Size(304, 272);
+        grpSellerInfo.TabIndex = 0;
+        grpSellerInfo.TabStop = false;
+        grpSellerInfo.Text = "Seller Information";
+
+        // lblFullName
+        lblFullName.AutoSize = true;
+        lblFullName.Location = new Point(12, 24);
+        lblFullName.Name = "lblFullName";
+        lblFullName.Size = new Size(65, 15);
+        lblFullName.TabIndex = 0;
+        lblFullName.Text = "Full Name:*";
+
+        // txtFullName
+        txtFullName.Location = new Point(12, 42);
+        txtFullName.MaxLength = 100;
+        txtFullName.Name = "txtFullName";
+        txtFullName.Size = new Size(278, 23);
+        txtFullName.TabIndex = 1;
+
+        // lblPhone
+        lblPhone.AutoSize = true;
+        lblPhone.Location = new Point(12, 74);
+        lblPhone.Name = "lblPhone";
+        lblPhone.Size = new Size(44, 15);
+        lblPhone.TabIndex = 2;
+        lblPhone.Text = "Phone:";
+
+        // txtPhone
+        txtPhone.Location = new Point(12, 92);
+        txtPhone.MaxLength = 30;
+        txtPhone.Name = "txtPhone";
+        txtPhone.Size = new Size(278, 23);
+        txtPhone.TabIndex = 3;
+
+        // lblEmail
+        lblEmail.AutoSize = true;
+        lblEmail.Location = new Point(12, 124);
+        lblEmail.Name = "lblEmail";
+        lblEmail.Size = new Size(39, 15);
+        lblEmail.TabIndex = 4;
+        lblEmail.Text = "Email:";
+
+        // txtEmail
+        txtEmail.Location = new Point(12, 142);
+        txtEmail.MaxLength = 254;
+        txtEmail.Name = "txtEmail";
+        txtEmail.Size = new Size(278, 23);
+        txtEmail.TabIndex = 5;
+
+        // lblCommission
+        lblCommission.AutoSize = true;
+        lblCommission.Location = new Point(12, 174);
+        lblCommission.Name = "lblCommission";
+        lblCommission.Size = new Size(155, 15);
+        lblCommission.TabIndex = 6;
+        lblCommission.Text = "Default Commission Rate (%):*";
+
+        // txtCommission
+        txtCommission.Location = new Point(12, 192);
+        txtCommission.MaxLength = 10;
+        txtCommission.Name = "txtCommission";
+        txtCommission.Size = new Size(125, 23);
+        txtCommission.TabIndex = 7;
+        txtCommission.Text = "20.00";
+
+        // lblRateNote
+        lblRateNote.ForeColor = SystemColors.GrayText;
+        lblRateNote.Location = new Point(12, 224);
+        lblRateNote.Name = "lblRateNote";
+        lblRateNote.Size = new Size(278, 38);
+        lblRateNote.TabIndex = 8;
+        lblRateNote.Text = "0% to 100% (max 2 decimals). Changing a default rate only affects new listings.";
+
+        // grpActions
+        grpActions.Controls.Add(btnClearFields);
+        grpActions.Controls.Add(btnToggleActive);
+        grpActions.Controls.Add(btnUpdateSeller);
+        grpActions.Controls.Add(btnAddSeller);
+        grpActions.Location = new Point(0, 284);
+        grpActions.Name = "grpActions";
+        grpActions.Size = new Size(304, 114);
+        grpActions.TabIndex = 1;
+        grpActions.TabStop = false;
+        grpActions.Text = "Actions";
+
+        // btnAddSeller
+        btnAddSeller.Location = new Point(12, 24);
+        btnAddSeller.Name = "btnAddSeller";
+        btnAddSeller.Size = new Size(134, 34);
+        btnAddSeller.TabIndex = 0;
+        btnAddSeller.Text = "Add Seller";
+        btnAddSeller.UseVisualStyleBackColor = true;
+        btnAddSeller.Click += BtnAddSeller_Click;
+
+        // btnUpdateSeller
+        btnUpdateSeller.Enabled = false;
+        btnUpdateSeller.Location = new Point(156, 24);
+        btnUpdateSeller.Name = "btnUpdateSeller";
+        btnUpdateSeller.Size = new Size(134, 34);
+        btnUpdateSeller.TabIndex = 1;
+        btnUpdateSeller.Text = "Update Seller";
+        btnUpdateSeller.UseVisualStyleBackColor = true;
+        btnUpdateSeller.Click += BtnUpdateSeller_Click;
+
+        // btnToggleActive
+        btnToggleActive.Enabled = false;
+        btnToggleActive.Location = new Point(12, 66);
+        btnToggleActive.Name = "btnToggleActive";
+        btnToggleActive.Size = new Size(134, 34);
+        btnToggleActive.TabIndex = 2;
+        btnToggleActive.Text = "Deactivate";
+        btnToggleActive.UseVisualStyleBackColor = true;
+        btnToggleActive.Click += BtnToggleActive_Click;
+
+        // btnClearFields
+        btnClearFields.Location = new Point(156, 66);
+        btnClearFields.Name = "btnClearFields";
+        btnClearFields.Size = new Size(134, 34);
+        btnClearFields.TabIndex = 3;
+        btnClearFields.Text = "Clear Fields";
+        btnClearFields.UseVisualStyleBackColor = true;
+        btnClearFields.Click += BtnClearFields_Click;
+
+        // grpSelectedBalance
+        grpSelectedBalance.Controls.Add(lblSelectedStatus);
+        grpSelectedBalance.Controls.Add(lblSelectedBalance);
+        grpSelectedBalance.Controls.Add(lblSelectedSellerName);
+        grpSelectedBalance.Location = new Point(0, 406);
+        grpSelectedBalance.Name = "grpSelectedBalance";
+        grpSelectedBalance.Size = new Size(304, 108);
+        grpSelectedBalance.TabIndex = 2;
+        grpSelectedBalance.TabStop = false;
+        grpSelectedBalance.Text = "Selected Seller Balance";
+
+        // lblSelectedSellerName
+        lblSelectedSellerName.AutoSize = true;
+        lblSelectedSellerName.Location = new Point(12, 26);
+        lblSelectedSellerName.Name = "lblSelectedSellerName";
+        lblSelectedSellerName.Size = new Size(105, 15);
+        lblSelectedSellerName.TabIndex = 0;
+        lblSelectedSellerName.Text = "No seller selected";
+
+        // lblSelectedBalance
+        lblSelectedBalance.AutoSize = true;
+        lblSelectedBalance.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
+        lblSelectedBalance.Location = new Point(12, 50);
+        lblSelectedBalance.Name = "lblSelectedBalance";
+        lblSelectedBalance.Size = new Size(155, 19);
+        lblSelectedBalance.TabIndex = 1;
+        lblSelectedBalance.Text = "Unpaid Balance: $0.00";
+
+        // lblSelectedStatus
+        lblSelectedStatus.AutoSize = true;
+        lblSelectedStatus.ForeColor = SystemColors.GrayText;
+        lblSelectedStatus.Location = new Point(12, 76);
+        lblSelectedStatus.Name = "lblSelectedStatus";
+        lblSelectedStatus.Size = new Size(218, 15);
+        lblSelectedStatus.TabIndex = 2;
+        lblSelectedStatus.Text = "Click a seller row to edit or view history.";
+
+        // pnlRight
+        pnlRight.Controls.Add(splitRight);
+        pnlRight.Controls.Add(pnlSearch);
+        pnlRight.Dock = DockStyle.Fill;
+        pnlRight.Location = new Point(315, 0);
+        pnlRight.Name = "pnlRight";
+        pnlRight.Size = new Size(805, 620);
+        pnlRight.TabIndex = 1;
+
+        // pnlSearch
+        pnlSearch.Controls.Add(chkIncludeInactive);
+        pnlSearch.Controls.Add(btnShowAll);
+        pnlSearch.Controls.Add(btnSearch);
+        pnlSearch.Controls.Add(txtSearch);
+        pnlSearch.Controls.Add(lblSearch);
+        pnlSearch.Dock = DockStyle.Top;
+        pnlSearch.Location = new Point(0, 0);
+        pnlSearch.Name = "pnlSearch";
+        pnlSearch.Size = new Size(805, 56);
+        pnlSearch.TabIndex = 0;
 
         // lblSearch
         lblSearch.AutoSize = true;
-        lblSearch.Location = new Point(12, 19);
+        lblSearch.Location = new Point(2, 4);
         lblSearch.Name = "lblSearch";
-        lblSearch.Size = new Size(45, 15);
+        lblSearch.Size = new Size(146, 15);
         lblSearch.TabIndex = 0;
-        lblSearch.Text = "Search:";
+        lblSearch.Text = "Search by Name or Phone";
 
         // txtSearch
-        txtSearch.Location = new Point(62, 15);
+        txtSearch.Location = new Point(2, 23);
         txtSearch.Name = "txtSearch";
-        txtSearch.PlaceholderText = "Name or phone number...";
-        txtSearch.Size = new Size(220, 23);
+        txtSearch.Size = new Size(340, 23);
         txtSearch.TabIndex = 1;
         txtSearch.KeyDown += TxtSearch_KeyDown;
+
+        // btnSearch
+        btnSearch.Location = new Point(350, 21);
+        btnSearch.Name = "btnSearch";
+        btnSearch.Size = new Size(86, 27);
+        btnSearch.TabIndex = 2;
+        btnSearch.Text = "Search";
+        btnSearch.UseVisualStyleBackColor = true;
+        btnSearch.Click += BtnSearch_Click;
+
+        // btnShowAll
+        btnShowAll.Location = new Point(442, 21);
+        btnShowAll.Name = "btnShowAll";
+        btnShowAll.Size = new Size(86, 27);
+        btnShowAll.TabIndex = 3;
+        btnShowAll.Text = "Show All";
+        btnShowAll.UseVisualStyleBackColor = true;
+        btnShowAll.Click += BtnShowAll_Click;
 
         // chkIncludeInactive
         chkIncludeInactive.AutoSize = true;
         chkIncludeInactive.Checked = true;
         chkIncludeInactive.CheckState = CheckState.Checked;
-        chkIncludeInactive.Location = new Point(292, 18);
+        chkIncludeInactive.Location = new Point(542, 25);
         chkIncludeInactive.Name = "chkIncludeInactive";
         chkIncludeInactive.Size = new Size(110, 19);
-        chkIncludeInactive.TabIndex = 2;
-        chkIncludeInactive.Text = "Include inactive";
+        chkIncludeInactive.TabIndex = 4;
+        chkIncludeInactive.Text = "Include Inactive";
         chkIncludeInactive.UseVisualStyleBackColor = true;
         chkIncludeInactive.CheckedChanged += ChkIncludeInactive_CheckedChanged;
 
-        // btnSearch
-        btnSearch.Location = new Point(410, 12);
-        btnSearch.Name = "btnSearch";
-        btnSearch.Size = new Size(76, 28);
-        btnSearch.TabIndex = 3;
-        btnSearch.Text = "Search";
-        btnSearch.UseVisualStyleBackColor = true;
-        btnSearch.Click += BtnSearch_Click;
+        // splitRight
+        splitRight.Dock = DockStyle.Fill;
+        splitRight.Location = new Point(0, 56);
+        splitRight.Name = "splitRight";
+        splitRight.Orientation = Orientation.Horizontal;
+        splitRight.Panel1MinSize = 150;
+        splitRight.Panel2MinSize = 170;
+        splitRight.Size = new Size(805, 564);
+        splitRight.SplitterDistance = 280;
+        splitRight.SplitterWidth = 6;
+        splitRight.TabIndex = 1;
 
-        // btnClear
-        btnClear.Location = new Point(492, 12);
-        btnClear.Name = "btnClear";
-        btnClear.Size = new Size(64, 28);
-        btnClear.TabIndex = 4;
-        btnClear.Text = "Clear";
-        btnClear.UseVisualStyleBackColor = true;
-        btnClear.Click += BtnClear_Click;
-
-        // btnAddSeller
-        btnAddSeller.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnAddSeller.Location = new Point(658, 12);
-        btnAddSeller.Name = "btnAddSeller";
-        btnAddSeller.Size = new Size(100, 28);
-        btnAddSeller.TabIndex = 5;
-        btnAddSeller.Text = "Add Seller...";
-        btnAddSeller.UseVisualStyleBackColor = true;
-        btnAddSeller.Click += BtnAddSeller_Click;
-
-        // btnEditSeller
-        btnEditSeller.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnEditSeller.Location = new Point(764, 12);
-        btnEditSeller.Name = "btnEditSeller";
-        btnEditSeller.Size = new Size(100, 28);
-        btnEditSeller.TabIndex = 6;
-        btnEditSeller.Text = "Edit Seller...";
-        btnEditSeller.UseVisualStyleBackColor = true;
-        btnEditSeller.Click += BtnEditSeller_Click;
-
-        // btnToggleActive
-        btnToggleActive.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnToggleActive.Location = new Point(870, 12);
-        btnToggleActive.Name = "btnToggleActive";
-        btnToggleActive.Size = new Size(116, 28);
-        btnToggleActive.TabIndex = 7;
-        btnToggleActive.Text = "Deactivate";
-        btnToggleActive.UseVisualStyleBackColor = true;
-        btnToggleActive.Click += BtnToggleActive_Click;
-
-        // splitSellers
-        splitSellers.Dock = DockStyle.Fill;
-        splitSellers.Location = new Point(0, 54);
-        splitSellers.Name = "splitSellers";
-        splitSellers.Orientation = Orientation.Horizontal;
-        splitSellers.Panel1MinSize = 140;
-        splitSellers.Panel2MinSize = 180;
-        splitSellers.Size = new Size(1000, 576);
-        splitSellers.SplitterDistance = 250;
-        splitSellers.SplitterWidth = 6;
-        splitSellers.TabIndex = 1;
-
-        // splitSellers.Panel1
-        splitSellers.Panel1.Controls.Add(lblNoSellers);
-        splitSellers.Panel1.Controls.Add(gridSellers);
-        splitSellers.Panel1.Padding = new Padding(0, 8, 0, 0);
+        // splitRight.Panel1
+        splitRight.Panel1.Controls.Add(lblNoSellers);
+        splitRight.Panel1.Controls.Add(gridSellers);
 
         // gridSellers
         gridSellers.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         gridSellers.Dock = DockStyle.Fill;
-        gridSellers.Location = new Point(0, 8);
+        gridSellers.Location = new Point(0, 0);
         gridSellers.Name = "gridSellers";
-        gridSellers.Size = new Size(1000, 242);
+        gridSellers.Size = new Size(805, 280);
         gridSellers.TabIndex = 0;
-        gridSellers.SelectionChanged += GridSellers_SelectionChanged;
-        gridSellers.CellDoubleClick += GridSellers_CellDoubleClick;
+        gridSellers.CellClick += GridSellers_CellClick;
 
         // lblNoSellers
         lblNoSellers.BackColor = SystemColors.Window;
         lblNoSellers.Dock = DockStyle.Fill;
         lblNoSellers.ForeColor = SystemColors.GrayText;
-        lblNoSellers.Location = new Point(0, 8);
+        lblNoSellers.Location = new Point(0, 0);
         lblNoSellers.Name = "lblNoSellers";
-        lblNoSellers.Size = new Size(1000, 242);
+        lblNoSellers.Size = new Size(805, 280);
         lblNoSellers.TabIndex = 1;
-        lblNoSellers.Text = "No sellers match the current search. Click 'Add Seller...' to register a consignor.";
+        lblNoSellers.Text = "No sellers found. Enter seller details on the left and click Add Seller.";
         lblNoSellers.TextAlign = ContentAlignment.MiddleCenter;
         lblNoSellers.Visible = false;
 
-        // splitSellers.Panel2
-        splitSellers.Panel2.Controls.Add(tabSellerDetails);
-        splitSellers.Panel2.Controls.Add(pnlSellerHeader);
-
-        // pnlSellerHeader
-        pnlSellerHeader.Controls.Add(lblSelectedBalance);
-        pnlSellerHeader.Controls.Add(lblSelectedSellerMeta);
-        pnlSellerHeader.Controls.Add(lblSelectedSellerName);
-        pnlSellerHeader.Dock = DockStyle.Top;
-        pnlSellerHeader.Location = new Point(0, 0);
-        pnlSellerHeader.Name = "pnlSellerHeader";
-        pnlSellerHeader.Size = new Size(1000, 52);
-        pnlSellerHeader.TabIndex = 0;
-
-        // lblSelectedSellerName
-        lblSelectedSellerName.AutoSize = true;
-        lblSelectedSellerName.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
-        lblSelectedSellerName.Location = new Point(4, 6);
-        lblSelectedSellerName.Name = "lblSelectedSellerName";
-        lblSelectedSellerName.Size = new Size(165, 19);
-        lblSelectedSellerName.TabIndex = 0;
-        lblSelectedSellerName.Text = "Select a seller above";
-
-        // lblSelectedSellerMeta
-        lblSelectedSellerMeta.AutoSize = true;
-        lblSelectedSellerMeta.ForeColor = SystemColors.GrayText;
-        lblSelectedSellerMeta.Location = new Point(4, 28);
-        lblSelectedSellerMeta.Name = "lblSelectedSellerMeta";
-        lblSelectedSellerMeta.Size = new Size(275, 15);
-        lblSelectedSellerMeta.TabIndex = 1;
-        lblSelectedSellerMeta.Text = "View seller inventory, sales, balance, and payouts.";
-
-        // lblSelectedBalance
-        lblSelectedBalance.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        lblSelectedBalance.AutoSize = true;
-        lblSelectedBalance.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
-        lblSelectedBalance.Location = new Point(795, 16);
-        lblSelectedBalance.Name = "lblSelectedBalance";
-        lblSelectedBalance.Size = new Size(185, 19);
-        lblSelectedBalance.TabIndex = 2;
-        lblSelectedBalance.Text = "Unpaid Balance: $0.00";
-        lblSelectedBalance.TextAlign = ContentAlignment.MiddleRight;
+        // splitRight.Panel2
+        splitRight.Panel2.Controls.Add(tabSellerDetails);
 
         // tabSellerDetails
         tabSellerDetails.Controls.Add(tabInventory);
         tabSellerDetails.Controls.Add(tabSales);
         tabSellerDetails.Controls.Add(tabPayouts);
         tabSellerDetails.Dock = DockStyle.Fill;
-        tabSellerDetails.Location = new Point(0, 56);
+        tabSellerDetails.Location = new Point(0, 0);
         tabSellerDetails.Name = "tabSellerDetails";
         tabSellerDetails.SelectedIndex = 0;
-        tabSellerDetails.Size = new Size(1000, 264);
-        tabSellerDetails.TabIndex = 1;
+        tabSellerDetails.Size = new Size(805, 278);
+        tabSellerDetails.TabIndex = 0;
 
         // tabInventory
         tabInventory.Controls.Add(lblNoSellerItems);
@@ -275,7 +424,7 @@ partial class SellersView
         tabInventory.Location = new Point(4, 24);
         tabInventory.Name = "tabInventory";
         tabInventory.Padding = new Padding(4);
-        tabInventory.Size = new Size(992, 236);
+        tabInventory.Size = new Size(797, 250);
         tabInventory.TabIndex = 0;
         tabInventory.Text = "Inventory (0)";
         tabInventory.UseVisualStyleBackColor = true;
@@ -285,7 +434,7 @@ partial class SellersView
         gridSellerInventory.Dock = DockStyle.Fill;
         gridSellerInventory.Location = new Point(4, 4);
         gridSellerInventory.Name = "gridSellerInventory";
-        gridSellerInventory.Size = new Size(984, 228);
+        gridSellerInventory.Size = new Size(789, 242);
         gridSellerInventory.TabIndex = 0;
 
         // lblNoSellerItems
@@ -294,9 +443,9 @@ partial class SellersView
         lblNoSellerItems.ForeColor = SystemColors.GrayText;
         lblNoSellerItems.Location = new Point(4, 4);
         lblNoSellerItems.Name = "lblNoSellerItems";
-        lblNoSellerItems.Size = new Size(984, 228);
+        lblNoSellerItems.Size = new Size(789, 242);
         lblNoSellerItems.TabIndex = 1;
-        lblNoSellerItems.Text = "This seller has no inventory items yet.";
+        lblNoSellerItems.Text = "No inventory items for this seller.";
         lblNoSellerItems.TextAlign = ContentAlignment.MiddleCenter;
         lblNoSellerItems.Visible = false;
 
@@ -306,7 +455,7 @@ partial class SellersView
         tabSales.Location = new Point(4, 24);
         tabSales.Name = "tabSales";
         tabSales.Padding = new Padding(4);
-        tabSales.Size = new Size(992, 236);
+        tabSales.Size = new Size(797, 250);
         tabSales.TabIndex = 1;
         tabSales.Text = "Sales (0)";
         tabSales.UseVisualStyleBackColor = true;
@@ -316,7 +465,7 @@ partial class SellersView
         gridSellerSales.Dock = DockStyle.Fill;
         gridSellerSales.Location = new Point(4, 4);
         gridSellerSales.Name = "gridSellerSales";
-        gridSellerSales.Size = new Size(984, 228);
+        gridSellerSales.Size = new Size(789, 242);
         gridSellerSales.TabIndex = 0;
 
         // lblNoSellerSales
@@ -325,9 +474,9 @@ partial class SellersView
         lblNoSellerSales.ForeColor = SystemColors.GrayText;
         lblNoSellerSales.Location = new Point(4, 4);
         lblNoSellerSales.Name = "lblNoSellerSales";
-        lblNoSellerSales.Size = new Size(984, 228);
+        lblNoSellerSales.Size = new Size(789, 242);
         lblNoSellerSales.TabIndex = 1;
-        lblNoSellerSales.Text = "This seller has no recorded sales yet.";
+        lblNoSellerSales.Text = "No recorded sales for this seller.";
         lblNoSellerSales.TextAlign = ContentAlignment.MiddleCenter;
         lblNoSellerSales.Visible = false;
 
@@ -337,7 +486,7 @@ partial class SellersView
         tabPayouts.Location = new Point(4, 24);
         tabPayouts.Name = "tabPayouts";
         tabPayouts.Padding = new Padding(4);
-        tabPayouts.Size = new Size(992, 236);
+        tabPayouts.Size = new Size(797, 250);
         tabPayouts.TabIndex = 2;
         tabPayouts.Text = "Payout History (0)";
         tabPayouts.UseVisualStyleBackColor = true;
@@ -347,7 +496,7 @@ partial class SellersView
         gridSellerPayouts.Dock = DockStyle.Fill;
         gridSellerPayouts.Location = new Point(4, 4);
         gridSellerPayouts.Name = "gridSellerPayouts";
-        gridSellerPayouts.Size = new Size(984, 228);
+        gridSellerPayouts.Size = new Size(789, 242);
         gridSellerPayouts.TabIndex = 0;
 
         // lblNoSellerPayouts
@@ -356,25 +505,30 @@ partial class SellersView
         lblNoSellerPayouts.ForeColor = SystemColors.GrayText;
         lblNoSellerPayouts.Location = new Point(4, 4);
         lblNoSellerPayouts.Name = "lblNoSellerPayouts";
-        lblNoSellerPayouts.Size = new Size(984, 228);
+        lblNoSellerPayouts.Size = new Size(789, 242);
         lblNoSellerPayouts.TabIndex = 1;
-        lblNoSellerPayouts.Text = "This seller has no recorded payouts yet.";
+        lblNoSellerPayouts.Text = "No recorded payouts for this seller.";
         lblNoSellerPayouts.TextAlign = ContentAlignment.MiddleCenter;
         lblNoSellerPayouts.Visible = false;
 
         // SellersView
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        Controls.Add(splitSellers);
-        Controls.Add(pnlToolbar);
+        Controls.Add(pnlRight);
+        Controls.Add(pnlLeft);
         Name = "SellersView";
-        Size = new Size(1000, 630);
-        pnlToolbar.ResumeLayout(false);
-        pnlToolbar.PerformLayout();
-        splitSellers.Panel1.ResumeLayout(false);
-        splitSellers.Panel2.ResumeLayout(false);
-        ((System.ComponentModel.ISupportInitialize)splitSellers).EndInit();
-        splitSellers.ResumeLayout(false);
+        Size = new Size(1120, 620);
+        pnlLeft.ResumeLayout(false);
+        grpSelectedBalance.ResumeLayout(false);
+        grpSelectedBalance.PerformLayout();
+        grpActions.ResumeLayout(false);
+        grpSellerInfo.ResumeLayout(false);
+        grpSellerInfo.PerformLayout();
+        pnlRight.ResumeLayout(false);
+        splitRight.Panel1.ResumeLayout(false);
+        splitRight.Panel2.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)splitRight).EndInit();
+        splitRight.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)gridSellers).EndInit();
         tabSellerDetails.ResumeLayout(false);
         tabInventory.ResumeLayout(false);
@@ -383,8 +537,8 @@ partial class SellersView
         ((System.ComponentModel.ISupportInitialize)gridSellerSales).EndInit();
         tabPayouts.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)gridSellerPayouts).EndInit();
-        pnlSellerHeader.ResumeLayout(false);
-        pnlSellerHeader.PerformLayout();
+        pnlSearch.ResumeLayout(false);
+        pnlSearch.PerformLayout();
         ResumeLayout(false);
     }
 }

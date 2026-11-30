@@ -3,57 +3,77 @@ using System.Globalization;
 namespace ConsignmentStore.Core.Domain;
 
 /// <summary>
-/// Money and commission-rate helpers. Money is always held as integer cents (USD) and
-/// commission rates as integer basis points (1% = 100 bp). All parsing and arithmetic
-/// uses <see cref="decimal"/> - never floating point.
+/// Converts and validates USD dollar amounts (stored as integer cents) and
+/// commission rates (stored as integer basis points, where 20% = 2000).
+/// Uses decimal math instead of float/double so cents never drift.
 /// </summary>
 public static class Money
 {
-    /// <summary>Culture used for all currency/number formatting (single store, USD).</summary>
     public static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
 
-    /// <summary>Largest accepted price: $1,000,000.00.</summary>
+    /// <summary>Maximum allowed price: $1,000,000.00 (100,000,000 cents).</summary>
     public const long MaxPriceCents = 100_000_000;
 
     public const int MinBasisPoints = 0;
     public const int MaxBasisPoints = 10_000;
 
-    public static decimal ToDollars(long cents) => cents / 100m;
+    public static decimal ToDollars(long cents)
+    {
+        return cents / 100m;
+    }
 
-    public static string Format(long cents) => ToDollars(cents).ToString("C2", UsCulture);
+    public static string Format(long cents)
+    {
+        return ToDollars(cents).ToString("C2", UsCulture);
+    }
 
-    /// <summary>Formats a price for an editable text box, e.g. 5000 -> "50.00".</summary>
-    public static string FormatForInput(long cents) => ToDollars(cents).ToString("0.00", UsCulture);
+    /// <summary>Formats cents for a text box, e.g. 5000 -> "50.00".</summary>
+    public static string FormatForInput(long cents)
+    {
+        return ToDollars(cents).ToString("0.00", UsCulture);
+    }
 
-    public static decimal ToPercent(int basisPoints) => basisPoints / 100m;
+    public static decimal ToPercent(int basisPoints)
+    {
+        return basisPoints / 100m;
+    }
 
-    public static string FormatRate(int basisPoints) => ToPercent(basisPoints).ToString("0.00", UsCulture) + "%";
+    public static string FormatRate(int basisPoints)
+    {
+        return ToPercent(basisPoints).ToString("0.00", UsCulture) + "%";
+    }
 
-    /// <summary>Formats a rate for an editable text box, e.g. 2000 -> "20.00".</summary>
-    public static string FormatRateForInput(int basisPoints) => ToPercent(basisPoints).ToString("0.00", UsCulture);
+    /// <summary>Formats basis points for a text box, e.g. 2000 -> "20.00".</summary>
+    public static string FormatRateForInput(int basisPoints)
+    {
+        return ToPercent(basisPoints).ToString("0.00", UsCulture);
+    }
 
     /// <summary>
-    /// Parses a positive dollar amount with at most two decimal places ("50", "$1,250.5", "10.05").
+    /// Parses a positive USD price string (such as "50", "$50.00", or "10.05") into integer cents.
+    /// Rejects blank, non-numeric, zero/negative, and more than 2 decimal places.
     /// </summary>
     public static bool TryParsePrice(string? text, out long cents, out string error)
     {
         cents = 0;
-        string s = (text ?? string.Empty).Trim();
-        if (s.StartsWith('$'))
+        string cleaned = (text ?? string.Empty).Trim();
+
+        // Allow an optional leading '$' sign.
+        if (cleaned.StartsWith("$"))
         {
-            s = s[1..].Trim();
+            cleaned = cleaned.Substring(1).Trim();
         }
 
-        if (s.Length == 0)
+        if (cleaned.Length == 0)
         {
             error = "Enter a price.";
             return false;
         }
 
-        if (!decimal.TryParse(s, NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands | NumberStyles.AllowLeadingSign,
-                UsCulture, out decimal dollars))
+        NumberStyles styles = NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands | NumberStyles.AllowLeadingSign;
+        if (!decimal.TryParse(cleaned, styles, UsCulture, out decimal dollars))
         {
-            error = $"'{text?.Trim()}' is not a valid dollar amount.";
+            error = $"'{(text ?? string.Empty).Trim()}' is not a valid dollar amount.";
             return false;
         }
 
@@ -63,46 +83,50 @@ public static class Money
             return false;
         }
 
-        decimal scaled = dollars * 100m;
-        if (scaled != decimal.Truncate(scaled))
+        // Multiply by 100 to convert dollars to cents, and make sure there are no fractional cents.
+        decimal totalCents = dollars * 100m;
+        if (totalCents != decimal.Truncate(totalCents))
         {
             error = "Prices can have at most two decimal places (whole cents).";
             return false;
         }
 
-        if (scaled > MaxPriceCents)
+        if (totalCents > MaxPriceCents)
         {
             error = $"The price cannot exceed {Format(MaxPriceCents)}.";
             return false;
         }
 
-        cents = (long)scaled;
+        cents = (long)totalCents;
         error = string.Empty;
         return true;
     }
 
     /// <summary>
-    /// Parses a commission rate percentage from 0 through 100 with at most two decimal places
-    /// ("20", "20%", "12.5", "7.25") into basis points.
+    /// Parses a commission rate from 0% to 100% (max 2 decimal places) into basis points.
+    /// Example: "20" or "20%" -> 2000 basis points.
     /// </summary>
     public static bool TryParseRate(string? text, out int basisPoints, out string error)
     {
         basisPoints = 0;
-        string s = (text ?? string.Empty).Trim();
-        if (s.EndsWith('%'))
+        string cleaned = (text ?? string.Empty).Trim();
+
+        // Allow an optional trailing '%' sign.
+        if (cleaned.EndsWith("%"))
         {
-            s = s[..^1].Trim();
+            cleaned = cleaned.Substring(0, cleaned.Length - 1).Trim();
         }
 
-        if (s.Length == 0)
+        if (cleaned.Length == 0)
         {
             error = "Enter a commission rate.";
             return false;
         }
 
-        if (!decimal.TryParse(s, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, UsCulture, out decimal percent))
+        NumberStyles styles = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign;
+        if (!decimal.TryParse(cleaned, styles, UsCulture, out decimal percent))
         {
-            error = $"'{text?.Trim()}' is not a valid commission rate.";
+            error = $"'{(text ?? string.Empty).Trim()}' is not a valid commission rate.";
             return false;
         }
 
@@ -112,20 +136,25 @@ public static class Money
             return false;
         }
 
-        decimal scaled = percent * 100m;
-        if (scaled != decimal.Truncate(scaled))
+        decimal totalBasisPoints = percent * 100m;
+        if (totalBasisPoints != decimal.Truncate(totalBasisPoints))
         {
             error = "The commission rate can have at most two decimal places.";
             return false;
         }
 
-        basisPoints = (int)scaled;
+        basisPoints = (int)totalBasisPoints;
         error = string.Empty;
         return true;
     }
 
-    public static bool IsValidBasisPoints(int basisPoints) =>
-        basisPoints >= MinBasisPoints && basisPoints <= MaxBasisPoints;
+    public static bool IsValidBasisPoints(int basisPoints)
+    {
+        return basisPoints >= MinBasisPoints && basisPoints <= MaxBasisPoints;
+    }
 
-    public static bool IsValidPriceCents(long cents) => cents > 0 && cents <= MaxPriceCents;
+    public static bool IsValidPriceCents(long cents)
+    {
+        return cents > 0 && cents <= MaxPriceCents;
+    }
 }

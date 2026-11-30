@@ -5,7 +5,7 @@ using Microsoft.Data.Sqlite;
 
 namespace ConsignmentStore.Core.Services;
 
-/// <summary>Listing, editing and withdrawing inventory items.</summary>
+/// <summary>Business rules for listing, editing, searching, and withdrawing inventory items.</summary>
 public sealed class InventoryService
 {
     public const int MaxCodeLength = 40;
@@ -13,12 +13,15 @@ public sealed class InventoryService
     public const int MaxCategoryLength = 60;
     public const int MaxConditionLength = 40;
 
-    public static readonly IReadOnlyList<string> StandardConditions = ["New", "Like New", "Very Good", "Good", "Fair", "Poor"];
+    public static readonly IReadOnlyList<string> StandardConditions = new[]
+    {
+        "New", "Like New", "Very Good", "Good", "Fair", "Poor",
+    };
 
     private readonly Database _db;
     private readonly TimeProvider _clock;
-    private readonly ItemRepository _items = new();
-    private readonly SellerRepository _sellers = new();
+    private readonly ItemRepository _items = new ItemRepository();
+    private readonly SellerRepository _sellers = new SellerRepository();
 
     public InventoryService(Database db, TimeProvider clock)
     {
@@ -28,24 +31,34 @@ public sealed class InventoryService
 
     public List<Item> Search(ItemFilter filter)
     {
-        using var connection = _db.OpenConnection();
+        using SqliteConnection connection = _db.OpenConnection();
         return _items.Search(connection, filter);
     }
 
-    public List<Item> GetAvailableItems(string? searchText = null) =>
-        Search(new ItemFilter { SearchText = searchText, Status = ItemStatus.Available });
+    public List<Item> GetAvailableItems(string? searchText = null)
+    {
+        ItemFilter filter = new ItemFilter();
+        filter.SearchText = searchText;
+        filter.Status = ItemStatus.Available;
+        return Search(filter);
+    }
 
     public List<string> GetCategories()
     {
-        using var connection = _db.OpenConnection();
+        using SqliteConnection connection = _db.OpenConnection();
         return _items.GetCategories(connection);
     }
 
     public Item GetItem(long itemId)
     {
-        using var connection = _db.OpenConnection();
-        return _items.GetById(connection, null, itemId)
-            ?? throw new BusinessRuleException("The selected item no longer exists.");
+        using SqliteConnection connection = _db.OpenConnection();
+        Item? item = _items.GetById(connection, null, itemId);
+        if (item == null)
+        {
+            throw new BusinessRuleException("The selected item no longer exists.");
+        }
+
+        return item;
     }
 
     public Item? FindByCode(string itemCode)
@@ -55,60 +68,78 @@ public sealed class InventoryService
             return null;
         }
 
-        using var connection = _db.OpenConnection();
+        using SqliteConnection connection = _db.OpenConnection();
         return _items.GetByCode(connection, null, itemCode);
     }
 
-    /// <summary>The commission rate to prefill for a new listing: the seller's current default.</summary>
+    /// <summary>Gets the seller's default commission rate to prefill a new listing.</summary>
     public int GetDefaultRateForSeller(long sellerId)
     {
-        using var connection = _db.OpenConnection();
-        Seller seller = _sellers.GetById(connection, null, sellerId)
-            ?? throw new BusinessRuleException("The selected seller no longer exists.");
+        using SqliteConnection connection = _db.OpenConnection();
+        Seller? seller = _sellers.GetById(connection, null, sellerId);
+        if (seller == null)
+        {
+            throw new BusinessRuleException("The selected seller no longer exists.");
+        }
+
         return seller.DefaultCommissionBasisPoints;
     }
 
-    /// <summary>Lists a new item. The seller must exist and be active; the item code must be unique (any letter case).</summary>
+    /// <summary>Adds a new Available item. Seller must be active and ItemCode must be unique (case-insensitive).</summary>
     public long AddItem(ItemInput input)
     {
         ItemInput clean = Validate(input);
-        using var connection = _db.OpenConnection();
-        using var transaction = connection.BeginTransaction();
 
-        Seller seller = _sellers.GetById(connection, transaction, clean.SellerId)
-            ?? throw new BusinessRuleException("Select a seller for this item.", nameof(ItemInput.SellerId));
+        using SqliteConnection connection = _db.OpenConnection();
+        using SqliteTransaction transaction = connection.BeginTransaction(deferred: false);
+
+        // Step 1: Verify the seller exists and is active.
+        Seller? seller = _sellers.GetById(connection, transaction, clean.SellerId);
+        if (seller == null)
+        {
+            throw new BusinessRuleException("Select a seller for this item.", nameof(ItemInput.SellerId));
+        }
+
         if (!seller.IsActive)
         {
-            throw new BusinessRuleException($"{seller.FullName} is inactive and cannot receive new listings. Reactivate the seller first.",
+            throw new BusinessRuleException(
+                $"{seller.FullName} is inactive and cannot receive new listings. Reactivate the seller first.",
                 nameof(ItemInput.SellerId));
         }
 
-        EnsureCodeIsFree(connection, transaction, clean.ItemCode, null);
+        // Step 2: Check that no other item already uses this ItemCode.
+        if (_items.CodeExists(connection, transaction, clean.ItemCode, null))
+        {
+            throw DuplicateCodeException(clean.ItemCode);
+        }
+
+        // Step 3: Insert the new item and commit.
         long itemId;
         try
         {
             itemId = _items.Insert(connection, transaction, clean, _clock.GetUtcNow());
         }
-        catch (SqliteException ex) when (SqlHelpers.IsUniqueConstraint(ex))
+        catch (SqliteException ex) when (SqlHelpers.IsUniqueConstraintError(ex))
         {
-            throw DuplicateCode(clean.ItemCode);
+            throw DuplicateCodeException(clean.ItemCode);
         }
 
         transaction.Commit();
         return itemId;
     }
 
-    /// <summary>
-    /// Edits an Available item (code, name, category, condition, asking price, commission rate).
-    /// The seller is fixed after listing; sold and withdrawn items cannot be edited.
-    /// </summary>
+    /// <summary>Edits an Available item. Seller stays fixed and Sold/Withdrawn items cannot be edited.</summary>
     public void UpdateItem(long itemId, ItemInput input)
     {
-        using var connection = _db.OpenConnection();
-        using var transaction = connection.BeginTransaction();
+        using SqliteConnection connection = _db.OpenConnection();
+        using SqliteTransaction transaction = connection.BeginTransaction(deferred: false);
 
-        Item existing = _items.GetById(connection, transaction, itemId)
-            ?? throw new BusinessRuleException("The selected item no longer exists.");
+        Item? existing = _items.GetById(connection, transaction, itemId);
+        if (existing == null)
+        {
+            throw new BusinessRuleException("The selected item no longer exists.");
+        }
+
         if (existing.Status != ItemStatus.Available)
         {
             throw new BusinessRuleException($"Item {existing.ItemCode} is {existing.Status} and can no longer be edited.");
@@ -121,33 +152,49 @@ public sealed class InventoryService
 
         input.SellerId = existing.SellerId;
         ItemInput clean = Validate(input);
-        EnsureCodeIsFree(connection, transaction, clean.ItemCode, itemId);
+
+        if (_items.CodeExists(connection, transaction, clean.ItemCode, itemId))
+        {
+            throw DuplicateCodeException(clean.ItemCode);
+        }
+
         try
         {
-            if (_items.UpdateAvailable(connection, transaction, itemId, clean, _clock.GetUtcNow()) != 1)
+            int rowsUpdated = _items.UpdateAvailable(connection, transaction, itemId, clean, _clock.GetUtcNow());
+            if (rowsUpdated != 1)
             {
                 throw new BusinessRuleException($"Item {existing.ItemCode} is no longer available and cannot be edited.");
             }
         }
-        catch (SqliteException ex) when (SqlHelpers.IsUniqueConstraint(ex))
+        catch (SqliteException ex) when (SqlHelpers.IsUniqueConstraintError(ex))
         {
-            throw DuplicateCode(clean.ItemCode);
+            throw DuplicateCodeException(clean.ItemCode);
         }
 
         transaction.Commit();
     }
 
-    /// <summary>Withdraws an Available item (it can no longer be sold). History is preserved.</summary>
+    /// <summary>Marks an Available item as Withdrawn so it cannot be sold while keeping its record.</summary>
     public void WithdrawItem(long itemId)
     {
-        using var connection = _db.OpenConnection();
-        using var transaction = connection.BeginTransaction();
-        Item existing = _items.GetById(connection, transaction, itemId)
-            ?? throw new BusinessRuleException("The selected item no longer exists.");
-        if (existing.Status != ItemStatus.Available
-            || _items.ChangeStatusFromAvailable(connection, transaction, itemId, ItemStatus.Withdrawn, _clock.GetUtcNow()) != 1)
+        using SqliteConnection connection = _db.OpenConnection();
+        using SqliteTransaction transaction = connection.BeginTransaction(deferred: false);
+
+        Item? existing = _items.GetById(connection, transaction, itemId);
+        if (existing == null)
+        {
+            throw new BusinessRuleException("The selected item no longer exists.");
+        }
+
+        if (existing.Status != ItemStatus.Available)
         {
             throw new BusinessRuleException($"Item {existing.ItemCode} is {existing.Status} and cannot be withdrawn.");
+        }
+
+        int rowsUpdated = _items.ChangeStatusFromAvailable(connection, transaction, itemId, ItemStatus.Withdrawn, _clock.GetUtcNow());
+        if (rowsUpdated != 1)
+        {
+            throw new BusinessRuleException($"Item {existing.ItemCode} is no longer available and cannot be withdrawn.");
         }
 
         transaction.Commit();
@@ -208,7 +255,8 @@ public sealed class InventoryService
         if (!Money.IsValidPriceCents(input.AskingPriceCents))
         {
             throw new BusinessRuleException(
-                $"The asking price must be greater than $0.00 and no more than {Money.Format(Money.MaxPriceCents)}.", nameof(ItemInput.AskingPriceCents));
+                $"The asking price must be greater than $0.00 and no more than {Money.Format(Money.MaxPriceCents)}.",
+                nameof(ItemInput.AskingPriceCents));
         }
 
         if (!Money.IsValidBasisPoints(input.CommissionBasisPoints))
@@ -216,26 +264,21 @@ public sealed class InventoryService
             throw new BusinessRuleException("The commission rate must be between 0% and 100%.", nameof(ItemInput.CommissionBasisPoints));
         }
 
-        return new ItemInput
-        {
-            ItemCode = code,
-            SellerId = input.SellerId,
-            Name = name,
-            Category = category,
-            Condition = condition,
-            AskingPriceCents = input.AskingPriceCents,
-            CommissionBasisPoints = input.CommissionBasisPoints,
-        };
+        ItemInput clean = new ItemInput();
+        clean.ItemCode = code;
+        clean.SellerId = input.SellerId;
+        clean.Name = name;
+        clean.Category = category;
+        clean.Condition = condition;
+        clean.AskingPriceCents = input.AskingPriceCents;
+        clean.CommissionBasisPoints = input.CommissionBasisPoints;
+        return clean;
     }
 
-    private void EnsureCodeIsFree(SqliteConnection connection, SqliteTransaction transaction, string code, long? excludingItemId)
+    private static BusinessRuleException DuplicateCodeException(string code)
     {
-        if (_items.CodeExists(connection, transaction, code, excludingItemId))
-        {
-            throw DuplicateCode(code);
-        }
+        return new BusinessRuleException(
+            $"Item code '{code}' is already in use (item codes are not case-sensitive). Enter a different code.",
+            nameof(ItemInput.ItemCode));
     }
-
-    private static BusinessRuleException DuplicateCode(string code) =>
-        new($"Item code '{code}' is already in use (item codes are not case-sensitive). Enter a different code.", nameof(ItemInput.ItemCode));
 }

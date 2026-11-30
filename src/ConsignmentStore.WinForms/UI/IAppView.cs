@@ -2,23 +2,27 @@ using ConsignmentStore.Core.Services;
 
 namespace ConsignmentStore.WinForms.UI;
 
-/// <summary>A screen hosted in the main window's content area.</summary>
+/// <summary>Common interface for all six screens inside the main window.</summary>
 internal interface IAppView
 {
-    /// <summary>Called once with the services for the open database.</summary>
+    /// <summary>Passes the shared services object once when the app starts.</summary>
     void Initialize(AppServices services);
 
-    /// <summary>Reloads data; called every time the view is shown and after changes elsewhere.</summary>
+    /// <summary>Reloads data from SQLite whenever the user switches to this tab.</summary>
     void RefreshView();
 }
 
-/// <summary>Raised by views that want the main window to navigate somewhere.</summary>
-internal sealed class NavigateEventArgs(string viewKey, long? itemId = null) : EventArgs
+/// <summary>Event data used when one screen asks MainForm to switch to another tab.</summary>
+internal sealed class NavigateEventArgs : EventArgs
 {
-    public string ViewKey { get; } = viewKey;
+    public NavigateEventArgs(string viewKey, long? itemId = null)
+    {
+        ViewKey = viewKey;
+        ItemId = itemId;
+    }
 
-    /// <summary>Optional item to preselect (used by "Sell item" from inventory).</summary>
-    public long? ItemId { get; } = itemId;
+    public string ViewKey { get; }
+    public long? ItemId { get; }
 }
 
 internal static class ViewKeys

@@ -5,7 +5,7 @@ using ConsignmentStore.WinForms.UI;
 
 namespace ConsignmentStore.WinForms.Views;
 
-/// <summary>Sales summary, outstanding balances, and payout history reports using inclusive local calendar dates.</summary>
+/// <summary>Reports screen: Sales Summary, Outstanding Balances, and Payout History (inclusive local dates).</summary>
 public partial class ReportsView : UserControl, IAppView
 {
     private AppServices? _services;
@@ -22,16 +22,16 @@ public partial class ReportsView : UserControl, IAppView
         GridHelper.ConfigureReadOnly(gridPayoutIncludedSales);
     }
 
-    internal string SalesTotalsText => lblSalesTotalsText.Text;
-    internal int SalesReportRowCount => GridHelper.RowCount(gridSalesReport);
-    internal bool SalesReportEmptyVisible => lblNoSalesReport.Visible;
-    internal string BalancesTotalsText => lblBalancesTotals.Text;
-    internal int BalancesSellerCount => GridHelper.RowCount(gridBalancesSellers);
-    internal int BalancesUnpaidSaleCount => GridHelper.RowCount(gridBalancesSales);
-    internal string PayoutTotalsText => lblPayoutTotalsText.Text;
-    internal int PayoutReportRowCount => GridHelper.RowCount(gridPayoutReport);
-    internal int PayoutIncludedSaleCount => GridHelper.RowCount(gridPayoutIncludedSales);
-    internal bool PayoutReportEmptyVisible => lblNoPayoutReport.Visible;
+    internal string SalesTotalsText { get { return lblSalesTotalsText.Text; } }
+    internal int SalesReportRowCount { get { return GridHelper.RowCount(gridSalesReport); } }
+    internal bool SalesReportEmptyVisible { get { return lblNoSalesReport.Visible; } }
+    internal string BalancesTotalsText { get { return lblBalancesTotals.Text; } }
+    internal int BalancesSellerCount { get { return GridHelper.RowCount(gridBalancesSellers); } }
+    internal int BalancesUnpaidSaleCount { get { return GridHelper.RowCount(gridBalancesSales); } }
+    internal string PayoutTotalsText { get { return lblPayoutTotalsText.Text; } }
+    internal int PayoutReportRowCount { get { return GridHelper.RowCount(gridPayoutReport); } }
+    internal int PayoutIncludedSaleCount { get { return GridHelper.RowCount(gridPayoutIncludedSales); } }
+    internal bool PayoutReportEmptyVisible { get { return lblNoPayoutReport.Visible; } }
 
     public void Initialize(AppServices services)
     {
@@ -47,7 +47,7 @@ public partial class ReportsView : UserControl, IAppView
 
     public void RefreshView()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
@@ -77,7 +77,7 @@ public partial class ReportsView : UserControl, IAppView
 
     private void RunSalesSummary()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
@@ -112,7 +112,7 @@ public partial class ReportsView : UserControl, IAppView
 
     private void LoadOutstandingBalances()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
@@ -143,16 +143,27 @@ public partial class ReportsView : UserControl, IAppView
 
     private void BindUnpaidSalesBreakdown()
     {
-        if (_lastBalances is null)
+        if (_lastBalances == null)
         {
             return;
         }
 
-        IReadOnlyList<SaleRecord> unpaid = _lastBalances.UnpaidSales;
-        if (chkFilterUnpaidBySeller.Checked && GridHelper.Selected<SellerBalance>(gridBalancesSellers) is { } selected)
+        List<SaleRecord> unpaid = new List<SaleRecord>(_lastBalances.UnpaidSales);
+        SellerBalance? selectedSeller = GridHelper.Selected<SellerBalance>(gridBalancesSellers);
+
+        if (chkFilterUnpaidBySeller.Checked && selectedSeller != null)
         {
-            unpaid = unpaid.Where(s => s.SellerId == selected.SellerId).ToList();
-            grpBalancesBySale.Text = $"Breakdown by Unpaid Sale - {selected.SellerName} ({unpaid.Count})";
+            List<SaleRecord> filtered = new List<SaleRecord>();
+            foreach (SaleRecord sale in unpaid)
+            {
+                if (sale.SellerId == selectedSeller.SellerId)
+                {
+                    filtered.Add(sale);
+                }
+            }
+
+            unpaid = filtered;
+            grpBalancesBySale.Text = $"Breakdown by Unpaid Sale - {selectedSeller.SellerName} ({unpaid.Count})";
         }
         else
         {
@@ -170,7 +181,7 @@ public partial class ReportsView : UserControl, IAppView
 
     private void ReloadPayoutSellerFilter()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
@@ -205,7 +216,7 @@ public partial class ReportsView : UserControl, IAppView
 
     private void RunPayoutHistory()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
@@ -249,13 +260,13 @@ public partial class ReportsView : UserControl, IAppView
 
     private void LoadSelectedPayoutIncludedSales()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
 
         PayoutRecord? selected = GridHelper.Selected<PayoutRecord>(gridPayoutReport);
-        if (selected is null)
+        if (selected == null)
         {
             grpPayoutIncludedSales.Text = "Included Sales for Selected Payout";
             GridHelper.Bind(gridPayoutIncludedSales, Array.Empty<SaleRecord>());
@@ -267,6 +278,7 @@ public partial class ReportsView : UserControl, IAppView
         List<SaleRecord> sales = _services.Reports.GetSalesForPayout(selected.PayoutId);
         grpPayoutIncludedSales.Text = $"Included Sales for Payout #{selected.PayoutId} - {selected.SellerName} ({Money.Format(selected.TotalAmountCents)})";
         GridHelper.Bind(gridPayoutIncludedSales, sales, s => s.SaleId);
+
         bool hasSales = sales.Count > 0;
         lblNoPayoutIncluded.Visible = !hasSales;
         if (!hasSales)
@@ -282,39 +294,38 @@ public partial class ReportsView : UserControl, IAppView
         RunSalesSummary();
     }
 
-    private void BtnRunSalesReport_Click(object? sender, EventArgs e) => RunSalesSummary();
+    private void BtnRunSalesReport_Click(object? sender, EventArgs e) { RunSalesSummary(); }
 
     private void BtnSalesToday_Click(object? sender, EventArgs e)
     {
-        if (_services is null) return;
+        if (_services == null) return;
         DateOnly today = _services.Reports.Today;
         SetSalesDateRange(today, today);
     }
 
     private void BtnSales7Days_Click(object? sender, EventArgs e)
     {
-        if (_services is null) return;
+        if (_services == null) return;
         DateOnly today = _services.Reports.Today;
         SetSalesDateRange(today.AddDays(-6), today);
     }
 
     private void BtnSalesThisMonth_Click(object? sender, EventArgs e)
     {
-        if (_services is null) return;
+        if (_services == null) return;
         DateOnly today = _services.Reports.Today;
         SetSalesDateRange(new DateOnly(today.Year, today.Month, 1), today);
     }
 
     private void BtnSales30Days_Click(object? sender, EventArgs e)
     {
-        if (_services is null) return;
+        if (_services == null) return;
         DateOnly today = _services.Reports.Today;
         SetSalesDateRange(today.AddDays(-29), today);
     }
 
-    private void ChkFilterUnpaidBySeller_CheckedChanged(object? sender, EventArgs e) => BindUnpaidSalesBreakdown();
-
-    private void BtnRefreshBalances_Click(object? sender, EventArgs e) => LoadOutstandingBalances();
+    private void ChkFilterUnpaidBySeller_CheckedChanged(object? sender, EventArgs e) { BindUnpaidSalesBreakdown(); }
+    private void BtnRefreshBalances_Click(object? sender, EventArgs e) { LoadOutstandingBalances(); }
 
     private void GridBalancesSellers_SelectionChanged(object? sender, EventArgs e)
     {
@@ -324,7 +335,7 @@ public partial class ReportsView : UserControl, IAppView
         }
     }
 
-    private void BtnRunPayoutReport_Click(object? sender, EventArgs e) => RunPayoutHistory();
+    private void BtnRunPayoutReport_Click(object? sender, EventArgs e) { RunPayoutHistory(); }
 
     private void GridPayoutReport_SelectionChanged(object? sender, EventArgs e)
     {
@@ -336,8 +347,7 @@ public partial class ReportsView : UserControl, IAppView
 
     private void TabReports_SelectedIndexChanged(object? sender, EventArgs e)
     {
-        if (_services is null) return;
-        if (tabReports.SelectedTab == tabBalances)
+        if (_services != null && tabReports.SelectedTab == tabBalances)
         {
             LoadOutstandingBalances();
         }

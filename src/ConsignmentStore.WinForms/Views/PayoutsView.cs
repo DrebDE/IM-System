@@ -5,7 +5,10 @@ using ConsignmentStore.WinForms.UI;
 
 namespace ConsignmentStore.WinForms.Views;
 
-/// <summary>View sellers with unpaid balances, preview eligible sales, record payouts, and view payout history.</summary>
+/// <summary>
+/// Payouts screen: record payouts on the left, and view unpaid sellers,
+/// included unpaid sales preview, and payout history on the right.
+/// </summary>
 public partial class PayoutsView : UserControl, IAppView
 {
     private AppServices? _services;
@@ -19,17 +22,14 @@ public partial class PayoutsView : UserControl, IAppView
         GridHelper.ConfigureReadOnly(gridSellersOwed);
         GridHelper.ConfigureReadOnly(gridUnpaidSales);
         GridHelper.ConfigureReadOnly(gridPayoutHistory);
-        pnlPreviewHeader.Resize += (_, _) => PositionTotalLabel();
     }
 
     internal event EventHandler<string>? DataChanged;
 
-    internal int SellersOwedCount => GridHelper.RowCount(gridSellersOwed);
-    internal int UnpaidSalesRowCount => GridHelper.RowCount(gridUnpaidSales);
-    internal int PayoutHistoryRowCount => GridHelper.RowCount(gridPayoutHistory);
-    internal PayoutPreview? CurrentPreview => _currentPreview;
-    internal string PreviewTotalText => lblPreviewTotal.Text;
-    internal bool RecordPayoutEnabled => btnRecordPayout.Enabled;
+    internal int SellersOwedCount { get { return GridHelper.RowCount(gridSellersOwed); } }
+    internal int UnpaidSalesRowCount { get { return GridHelper.RowCount(gridUnpaidSales); } }
+    internal int PayoutHistoryRowCount { get { return GridHelper.RowCount(gridPayoutHistory); } }
+    internal string PreviewTotalText { get { return lblPreviewTotal.Text; } }
 
     public void Initialize(AppServices services)
     {
@@ -48,13 +48,14 @@ public partial class PayoutsView : UserControl, IAppView
 
     public void RefreshView()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
 
-        long? previouslySelectedSellerId = GridHelper.Selected<SellerBalance>(gridSellersOwed)?.SellerId;
-        LoadSellersOwed(previouslySelectedSellerId);
+        SellerBalance? current = GridHelper.Selected<SellerBalance>(gridSellersOwed);
+        long? keepSellerId = current != null ? current.SellerId : null;
+        LoadSellersOwed(keepSellerId);
         LoadPayoutHistory();
     }
 
@@ -78,7 +79,7 @@ public partial class PayoutsView : UserControl, IAppView
 
     private void LoadSellersOwed(long? selectSellerId)
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
@@ -88,9 +89,9 @@ public partial class PayoutsView : UserControl, IAppView
         {
             List<SellerBalance> balances = _services.Payouts.GetSellersWithBalances();
             GridHelper.Bind(gridSellersOwed, balances, b => b.SellerId);
-            if (selectSellerId is { } wanted)
+            if (selectSellerId.HasValue)
             {
-                GridHelper.Select<SellerBalance>(gridSellersOwed, b => b.SellerId == wanted);
+                GridHelper.Select<SellerBalance>(gridSellersOwed, b => b.SellerId == selectSellerId.Value);
             }
 
             bool hasBalances = balances.Count > 0;
@@ -110,13 +111,13 @@ public partial class PayoutsView : UserControl, IAppView
 
     private void LoadPreviewForSelectedSeller()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
 
         SellerBalance? selected = GridHelper.Selected<SellerBalance>(gridSellersOwed);
-        if (selected is null)
+        if (selected == null)
         {
             ApplyPreview(null);
             return;
@@ -129,23 +130,21 @@ public partial class PayoutsView : UserControl, IAppView
     private void ApplyPreview(PayoutPreview? preview)
     {
         _currentPreview = preview;
-        if (preview is null)
+        if (preview == null)
         {
-            lblSelectedSeller.Text = "No seller selected";
+            lblSelectedSeller.Text = "Select a seller with an unpaid balance on the right.";
             lblPreviewTotal.Text = "Payout Total: $0.00";
             GridHelper.Bind(gridUnpaidSales, Array.Empty<SaleRecord>());
-            lblNoUnpaidSales.Text = "Select a seller on the left to preview their unpaid sales.";
+            lblNoUnpaidSales.Text = "Select a seller to preview their unpaid sales.";
             lblNoUnpaidSales.Visible = true;
             lblNoUnpaidSales.BringToFront();
             btnRecordPayout.Enabled = false;
-            PositionTotalLabel();
             return;
         }
 
-        lblSelectedSeller.Text = preview.SellerIsActive
-            ? $"{preview.SellerName} ({preview.Sales.Count} unpaid sale(s))"
-            : $"{preview.SellerName} (Inactive - {preview.Sales.Count} unpaid sale(s))";
-        lblPreviewTotal.Text = $"Payout Total: {Money.Format(preview.TotalCents)}";
+        string statusSuffix = preview.SellerIsActive ? "Active" : "Inactive";
+        lblSelectedSeller.Text = $"Seller: {preview.SellerName} ({statusSuffix})\nUnpaid sales included: {preview.Sales.Count}";
+        lblPreviewTotal.Text = "Payout Total: " + Money.Format(preview.TotalCents);
         GridHelper.Bind(gridUnpaidSales, preview.Sales, s => s.SaleId);
 
         bool hasDue = preview.HasAmountDue;
@@ -157,18 +156,18 @@ public partial class PayoutsView : UserControl, IAppView
         }
 
         btnRecordPayout.Enabled = hasDue && !_isSaving;
-        PositionTotalLabel();
     }
 
     private void LoadPayoutHistory()
     {
-        if (_services is null)
+        if (_services == null)
         {
             return;
         }
 
         List<PayoutRecord> history = _services.Payouts.GetPayoutHistory();
         GridHelper.Bind(gridPayoutHistory, history, p => p.PayoutId);
+
         bool hasHistory = history.Count > 0;
         lblNoPayoutHistory.Visible = !hasHistory;
         if (!hasHistory)
@@ -179,12 +178,12 @@ public partial class PayoutsView : UserControl, IAppView
 
     private bool RecordPayoutCore()
     {
-        if (_isSaving || _services is null)
+        if (_isSaving || _services == null)
         {
             return false;
         }
 
-        if (_currentPreview is null || !_currentPreview.HasAmountDue)
+        if (_currentPreview == null || !_currentPreview.HasAmountDue)
         {
             UiPrompts.Warn(FindForm(), "Select a seller with an unpaid balance greater than $0.00.");
             return false;
@@ -199,8 +198,11 @@ public partial class PayoutsView : UserControl, IAppView
         }
 
         PayoutPreview snapshot = _currentPreview;
-        string includedSummary = string.Join("\n", snapshot.Sales.Select(s =>
-            $"  - Sale #{s.SaleId}: {s.ItemCode} ({s.ItemName}) - Seller Share {Money.Format(s.SellerShareCents)}"));
+        List<string> lines = new List<string>();
+        foreach (SaleRecord sale in snapshot.Sales)
+        {
+            lines.Add($"  - Sale #{sale.SaleId}: {sale.ItemCode} ({sale.ItemName}) - {Money.Format(sale.SellerShareCents)}");
+        }
 
         string referenceText = string.IsNullOrWhiteSpace(txtReference.Text) ? "(none)" : txtReference.Text.Trim();
         string confirmMessage =
@@ -209,7 +211,7 @@ public partial class PayoutsView : UserControl, IAppView
             $"Total Payout: {Money.Format(snapshot.TotalCents)}\n" +
             $"Payment Method: {method}\n" +
             $"Reference / Note: {referenceText}\n\n" +
-            $"Included Sales ({snapshot.Sales.Count}):\n{includedSummary}";
+            $"Included Sales ({snapshot.Sales.Count}):\n" + string.Join("\n", lines);
 
         if (!UiPrompts.Confirm(FindForm(), confirmMessage, "Confirm Payout"))
         {
@@ -221,15 +223,16 @@ public partial class PayoutsView : UserControl, IAppView
         UseWaitCursor = true;
         try
         {
-            PayoutRecord saved = _services.Payouts.RecordPayout(new PayoutRequest
+            PayoutRequest request = new PayoutRequest
             {
                 SellerId = snapshot.SellerId,
                 ExpectedSaleIds = snapshot.SaleIds,
                 ExpectedTotalCents = snapshot.TotalCents,
                 PaymentMethod = method,
                 ReferenceOrNote = txtReference.Text,
-            });
+            };
 
+            PayoutRecord saved = _services.Payouts.RecordPayout(request);
             txtReference.Clear();
             LoadSellersOwed(null);
             LoadPayoutHistory();
@@ -239,9 +242,8 @@ public partial class PayoutsView : UserControl, IAppView
         }
         catch (PayoutPreviewChangedException ex)
         {
-            // Refresh sellers list and display the exact refreshed preview, requiring a new confirmation.
-            long sellerId = snapshot.SellerId;
-            LoadSellersOwed(sellerId);
+            // Eligible sales changed before saving: show refreshed preview and require a new confirmation.
+            LoadSellersOwed(snapshot.SellerId);
             ApplyPreview(ex.CurrentPreview);
             LoadPayoutHistory();
             UiPrompts.Warn(FindForm(), ex.Message, "Payout Preview Updated");
@@ -261,13 +263,8 @@ public partial class PayoutsView : UserControl, IAppView
         {
             _isSaving = false;
             UseWaitCursor = false;
-            btnRecordPayout.Enabled = _currentPreview?.HasAmountDue == true;
+            btnRecordPayout.Enabled = _currentPreview != null && _currentPreview.HasAmountDue;
         }
-    }
-
-    private void PositionTotalLabel()
-    {
-        lblPreviewTotal.Left = Math.Max(lblSelectedSeller.Right + 12, pnlPreviewHeader.ClientSize.Width - lblPreviewTotal.Width - 6);
     }
 
     private void GridSellersOwed_SelectionChanged(object? sender, EventArgs e)
@@ -278,7 +275,6 @@ public partial class PayoutsView : UserControl, IAppView
         }
     }
 
-    private void BtnRefreshPreview_Click(object? sender, EventArgs e) => RefreshView();
-
-    private void BtnRecordPayout_Click(object? sender, EventArgs e) => RecordPayoutCore();
+    private void BtnRefreshPreview_Click(object? sender, EventArgs e) { RefreshView(); }
+    private void BtnRecordPayout_Click(object? sender, EventArgs e) { RecordPayoutCore(); }
 }

@@ -17,23 +17,20 @@ partial class MainForm
     private ToolStripMenuItem reportsToolStripMenuItem;
     private ToolStripMenuItem helpToolStripMenuItem;
     private ToolStripMenuItem aboutToolStripMenuItem;
-    private Panel pnlNav;
-    private Button btnNavDashboard;
-    private Button btnNavSellers;
-    private Button btnNavInventory;
-    private Button btnNavSales;
-    private Button btnNavPayouts;
-    private Button btnNavReports;
-    private Label lblDbNotice;
-    private Button btnNavAbout;
-    private Panel pnlContent;
+    private TabControl tabMain;
+    private TabPage tabDashboard;
+    private TabPage tabSellers;
+    private TabPage tabInventory;
+    private TabPage tabSales;
+    private TabPage tabPayouts;
+    private TabPage tabReports;
     private StatusStrip statusStrip;
     private ToolStripStatusLabel lblStatusMessage;
     private ToolStripStatusLabel lblStatusDb;
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && components is not null)
+        if (disposing && (components != null))
         {
             components.Dispose();
         }
@@ -58,21 +55,18 @@ partial class MainForm
         reportsToolStripMenuItem = new ToolStripMenuItem();
         helpToolStripMenuItem = new ToolStripMenuItem();
         aboutToolStripMenuItem = new ToolStripMenuItem();
-        pnlNav = new Panel();
-        btnNavAbout = new Button();
-        lblDbNotice = new Label();
-        btnNavReports = new Button();
-        btnNavPayouts = new Button();
-        btnNavSales = new Button();
-        btnNavInventory = new Button();
-        btnNavSellers = new Button();
-        btnNavDashboard = new Button();
-        pnlContent = new Panel();
+        tabMain = new TabControl();
+        tabDashboard = new TabPage();
+        tabSellers = new TabPage();
+        tabInventory = new TabPage();
+        tabSales = new TabPage();
+        tabPayouts = new TabPage();
+        tabReports = new TabPage();
         statusStrip = new StatusStrip();
         lblStatusMessage = new ToolStripStatusLabel();
         lblStatusDb = new ToolStripStatusLabel();
         menuStrip.SuspendLayout();
-        pnlNav.SuspendLayout();
+        tabMain.SuspendLayout();
         statusStrip.SuspendLayout();
         SuspendLayout();
 
@@ -85,7 +79,7 @@ partial class MainForm
         });
         menuStrip.Location = new Point(0, 0);
         menuStrip.Name = "menuStrip";
-        menuStrip.Size = new Size(1120, 24);
+        menuStrip.Size = new Size(1160, 24);
         menuStrip.TabIndex = 0;
         menuStrip.Text = "Main Menu";
 
@@ -103,18 +97,18 @@ partial class MainForm
         // refreshToolStripMenuItem
         refreshToolStripMenuItem.Name = "refreshToolStripMenuItem";
         refreshToolStripMenuItem.ShortcutKeys = Keys.F5;
-        refreshToolStripMenuItem.Size = new Size(155, 22);
+        refreshToolStripMenuItem.Size = new Size(165, 22);
         refreshToolStripMenuItem.Text = "&Refresh Screen";
         refreshToolStripMenuItem.Click += RefreshToolStripMenuItem_Click;
 
         // fileSeparator
         fileSeparator.Name = "fileSeparator";
-        fileSeparator.Size = new Size(152, 6);
+        fileSeparator.Size = new Size(162, 6);
 
         // exitToolStripMenuItem
         exitToolStripMenuItem.Name = "exitToolStripMenuItem";
         exitToolStripMenuItem.ShortcutKeys = Keys.Alt | Keys.F4;
-        exitToolStripMenuItem.Size = new Size(155, 22);
+        exitToolStripMenuItem.Size = new Size(165, 22);
         exitToolStripMenuItem.Text = "E&xit";
         exitToolStripMenuItem.Click += ExitToolStripMenuItem_Click;
 
@@ -185,105 +179,78 @@ partial class MainForm
 
         // aboutToolStripMenuItem
         aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-        aboutToolStripMenuItem.Size = new Size(210, 22);
+        aboutToolStripMenuItem.Size = new Size(215, 22);
         aboutToolStripMenuItem.Text = "&About / Database Path...";
         aboutToolStripMenuItem.Click += AboutToolStripMenuItem_Click;
 
-        // pnlNav
-        pnlNav.BorderStyle = BorderStyle.FixedSingle;
-        pnlNav.Controls.Add(btnNavAbout);
-        pnlNav.Controls.Add(lblDbNotice);
-        pnlNav.Controls.Add(btnNavReports);
-        pnlNav.Controls.Add(btnNavPayouts);
-        pnlNav.Controls.Add(btnNavSales);
-        pnlNav.Controls.Add(btnNavInventory);
-        pnlNav.Controls.Add(btnNavSellers);
-        pnlNav.Controls.Add(btnNavDashboard);
-        pnlNav.Dock = DockStyle.Top;
-        pnlNav.Location = new Point(0, 24);
-        pnlNav.Name = "pnlNav";
-        pnlNav.Size = new Size(1120, 42);
-        pnlNav.TabIndex = 1;
+        // tabMain
+        tabMain.Controls.Add(tabDashboard);
+        tabMain.Controls.Add(tabSellers);
+        tabMain.Controls.Add(tabInventory);
+        tabMain.Controls.Add(tabSales);
+        tabMain.Controls.Add(tabPayouts);
+        tabMain.Controls.Add(tabReports);
+        tabMain.Dock = DockStyle.Fill;
+        tabMain.Location = new Point(0, 24);
+        tabMain.Name = "tabMain";
+        tabMain.SelectedIndex = 0;
+        tabMain.Size = new Size(1160, 674);
+        tabMain.TabIndex = 1;
+        tabMain.SelectedIndexChanged += TabMain_SelectedIndexChanged;
 
-        // btnNavDashboard
-        btnNavDashboard.Location = new Point(8, 6);
-        btnNavDashboard.Name = "btnNavDashboard";
-        btnNavDashboard.Size = new Size(92, 28);
-        btnNavDashboard.TabIndex = 0;
-        btnNavDashboard.Text = "Dashboard";
-        btnNavDashboard.UseVisualStyleBackColor = true;
-        btnNavDashboard.Click += NavDashboard_Click;
+        // tabDashboard
+        tabDashboard.Location = new Point(4, 24);
+        tabDashboard.Name = "tabDashboard";
+        tabDashboard.Padding = new Padding(8);
+        tabDashboard.Size = new Size(1152, 646);
+        tabDashboard.TabIndex = 0;
+        tabDashboard.Text = "Dashboard";
+        tabDashboard.UseVisualStyleBackColor = true;
 
-        // btnNavSellers
-        btnNavSellers.Location = new Point(106, 6);
-        btnNavSellers.Name = "btnNavSellers";
-        btnNavSellers.Size = new Size(92, 28);
-        btnNavSellers.TabIndex = 1;
-        btnNavSellers.Text = "Sellers";
-        btnNavSellers.UseVisualStyleBackColor = true;
-        btnNavSellers.Click += NavSellers_Click;
+        // tabSellers
+        tabSellers.Location = new Point(4, 24);
+        tabSellers.Name = "tabSellers";
+        tabSellers.Padding = new Padding(8);
+        tabSellers.Size = new Size(1152, 646);
+        tabSellers.TabIndex = 1;
+        tabSellers.Text = "Sellers";
+        tabSellers.UseVisualStyleBackColor = true;
 
-        // btnNavInventory
-        btnNavInventory.Location = new Point(204, 6);
-        btnNavInventory.Name = "btnNavInventory";
-        btnNavInventory.Size = new Size(92, 28);
-        btnNavInventory.TabIndex = 2;
-        btnNavInventory.Text = "Inventory";
-        btnNavInventory.UseVisualStyleBackColor = true;
-        btnNavInventory.Click += NavInventory_Click;
+        // tabInventory
+        tabInventory.Location = new Point(4, 24);
+        tabInventory.Name = "tabInventory";
+        tabInventory.Padding = new Padding(8);
+        tabInventory.Size = new Size(1152, 646);
+        tabInventory.TabIndex = 2;
+        tabInventory.Text = "Inventory";
+        tabInventory.UseVisualStyleBackColor = true;
 
-        // btnNavSales
-        btnNavSales.Location = new Point(302, 6);
-        btnNavSales.Name = "btnNavSales";
-        btnNavSales.Size = new Size(92, 28);
-        btnNavSales.TabIndex = 3;
-        btnNavSales.Text = "Sales";
-        btnNavSales.UseVisualStyleBackColor = true;
-        btnNavSales.Click += NavSales_Click;
+        // tabSales
+        tabSales.Location = new Point(4, 24);
+        tabSales.Name = "tabSales";
+        tabSales.Padding = new Padding(8);
+        tabSales.Size = new Size(1152, 646);
+        tabSales.TabIndex = 3;
+        tabSales.Text = "Sales";
+        tabSales.UseVisualStyleBackColor = true;
 
-        // btnNavPayouts
-        btnNavPayouts.Location = new Point(400, 6);
-        btnNavPayouts.Name = "btnNavPayouts";
-        btnNavPayouts.Size = new Size(92, 28);
-        btnNavPayouts.TabIndex = 4;
-        btnNavPayouts.Text = "Payouts";
-        btnNavPayouts.UseVisualStyleBackColor = true;
-        btnNavPayouts.Click += NavPayouts_Click;
+        // tabPayouts
+        tabPayouts.Location = new Point(4, 24);
+        tabPayouts.Name = "tabPayouts";
+        tabPayouts.Padding = new Padding(8);
+        tabPayouts.Size = new Size(1152, 646);
+        tabPayouts.TabIndex = 4;
+        tabPayouts.Text = "Payouts";
+        tabPayouts.UseVisualStyleBackColor = true;
 
-        // btnNavReports
-        btnNavReports.Location = new Point(498, 6);
-        btnNavReports.Name = "btnNavReports";
-        btnNavReports.Size = new Size(92, 28);
-        btnNavReports.TabIndex = 5;
-        btnNavReports.Text = "Reports";
-        btnNavReports.UseVisualStyleBackColor = true;
-        btnNavReports.Click += NavReports_Click;
-
-        // lblDbNotice
-        lblDbNotice.AutoSize = true;
-        lblDbNotice.Location = new Point(606, 13);
-        lblDbNotice.Name = "lblDbNotice";
-        lblDbNotice.Size = new Size(0, 15);
-        lblDbNotice.TabIndex = 6;
-        lblDbNotice.Visible = false;
-
-        // btnNavAbout
-        btnNavAbout.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnNavAbout.Location = new Point(1024, 6);
-        btnNavAbout.Name = "btnNavAbout";
-        btnNavAbout.Size = new Size(86, 28);
-        btnNavAbout.TabIndex = 7;
-        btnNavAbout.Text = "About...";
-        btnNavAbout.UseVisualStyleBackColor = true;
-        btnNavAbout.Click += AboutToolStripMenuItem_Click;
-
-        // pnlContent
-        pnlContent.Dock = DockStyle.Fill;
-        pnlContent.Location = new Point(0, 66);
-        pnlContent.Name = "pnlContent";
-        pnlContent.Padding = new Padding(8);
-        pnlContent.Size = new Size(1120, 632);
-        pnlContent.TabIndex = 2;
+        // tabReports
+        tabReports.Location = new Point(4, 24);
+        tabReports.Name = "tabReports";
+        tabReports.Padding = new Padding(8);
+        tabReports.Size = new Size(1152, 646);
+        tabReports.TabIndex = 5;
+        tabReports.Text = "Reports";
+        tabReports.UseVisualStyleBackColor = true;
 
         // statusStrip
         statusStrip.Items.AddRange(new ToolStripItem[]
@@ -293,13 +260,13 @@ partial class MainForm
         });
         statusStrip.Location = new Point(0, 698);
         statusStrip.Name = "statusStrip";
-        statusStrip.Size = new Size(1120, 22);
-        statusStrip.TabIndex = 3;
+        statusStrip.Size = new Size(1160, 22);
+        statusStrip.TabIndex = 2;
         statusStrip.Text = "Status Strip";
 
         // lblStatusMessage
         lblStatusMessage.Name = "lblStatusMessage";
-        lblStatusMessage.Size = new Size(960, 17);
+        lblStatusMessage.Size = new Size(1000, 17);
         lblStatusMessage.Spring = true;
         lblStatusMessage.Text = "Ready";
         lblStatusMessage.TextAlign = ContentAlignment.MiddleLeft;
@@ -312,20 +279,18 @@ partial class MainForm
         // MainForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(1120, 720);
-        Controls.Add(pnlContent);
-        Controls.Add(pnlNav);
+        ClientSize = new Size(1160, 720);
+        Controls.Add(tabMain);
         Controls.Add(statusStrip);
         Controls.Add(menuStrip);
         MainMenuStrip = menuStrip;
-        MinimumSize = new Size(960, 640);
+        MinimumSize = new Size(980, 640);
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Consignment Store Sales and Payout System";
         menuStrip.ResumeLayout(false);
         menuStrip.PerformLayout();
-        pnlNav.ResumeLayout(false);
-        pnlNav.PerformLayout();
+        tabMain.ResumeLayout(false);
         statusStrip.ResumeLayout(false);
         statusStrip.PerformLayout();
         ResumeLayout(false);

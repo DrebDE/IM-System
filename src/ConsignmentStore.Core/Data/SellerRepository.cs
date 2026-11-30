@@ -4,113 +4,142 @@ using Microsoft.Data.Sqlite;
 
 namespace ConsignmentStore.Core.Data;
 
-/// <summary>SQL for the Sellers table.</summary>
+/// <summary>Runs parameterized SQL queries against the Sellers table.</summary>
 public sealed class SellerRepository
 {
-    private const string SelectColumns = """
-        SELECT s.SellerId, s.FullName, s.Phone, s.Email, s.DefaultCommissionBasisPoints, s.IsActive, s.CreatedAt,
-               IFNULL((SELECT SUM(sa.SellerShareCents)
-                       FROM Sales sa
-                       JOIN Items i ON i.ItemId = sa.ItemId
-                       WHERE i.SellerId = s.SellerId
-                         AND sa.SellerShareCents > 0
-                         AND NOT EXISTS (SELECT 1 FROM PayoutLines pl WHERE pl.SaleId = sa.SaleId)), 0) AS UnpaidBalanceCents
-        FROM Sellers s
-        """;
+    private const string BaseSelectSql =
+        "SELECT s.SellerId, s.FullName, s.Phone, s.Email, s.DefaultCommissionBasisPoints, s.IsActive, s.CreatedAt, " +
+        "IFNULL((SELECT SUM(sa.SellerShareCents) " +
+        "        FROM Sales sa " +
+        "        JOIN Items i ON i.ItemId = sa.ItemId " +
+        "        WHERE i.SellerId = s.SellerId " +
+        "          AND sa.SellerShareCents > 0 " +
+        "          AND NOT EXISTS (SELECT 1 FROM PayoutLines pl WHERE pl.SaleId = sa.SaleId)), 0) AS UnpaidBalanceCents " +
+        "FROM Sellers s";
 
     public long Insert(SqliteConnection connection, SqliteTransaction? transaction, SellerInput input, DateTimeOffset createdAt)
     {
-        using var command = connection.Command("""
-            INSERT INTO Sellers (FullName, Phone, Email, DefaultCommissionBasisPoints, IsActive, CreatedAt)
-            VALUES ($name, $phone, $email, $bp, 1, $createdAt)
-            RETURNING SellerId;
-            """, transaction)
-            .With("$name", input.FullName)
-            .With("$phone", input.Phone)
-            .With("$email", input.Email)
-            .With("$bp", input.DefaultCommissionBasisPoints)
-            .With("$createdAt", DbTime.ToDb(createdAt));
-        return command.ExecuteInt64();
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText =
+            "INSERT INTO Sellers (FullName, Phone, Email, DefaultCommissionBasisPoints, IsActive, CreatedAt) " +
+            "VALUES ($name, $phone, $email, $commissionBp, 1, $createdAt) " +
+            "RETURNING SellerId;";
+
+        command.Parameters.AddWithValue("$name", input.FullName);
+        command.Parameters.AddWithValue("$phone", SqlHelpers.ToDbValue(input.Phone));
+        command.Parameters.AddWithValue("$email", SqlHelpers.ToDbValue(input.Email));
+        command.Parameters.AddWithValue("$commissionBp", input.DefaultCommissionBasisPoints);
+        command.Parameters.AddWithValue("$createdAt", DbTime.ToDb(createdAt));
+
+        return SqlHelpers.ReadLongScalar(command);
     }
 
     public int Update(SqliteConnection connection, SqliteTransaction? transaction, long sellerId, SellerInput input)
     {
-        using var command = connection.Command("""
-            UPDATE Sellers
-            SET FullName = $name, Phone = $phone, Email = $email, DefaultCommissionBasisPoints = $bp
-            WHERE SellerId = $id;
-            """, transaction)
-            .With("$id", sellerId)
-            .With("$name", input.FullName)
-            .With("$phone", input.Phone)
-            .With("$email", input.Email)
-            .With("$bp", input.DefaultCommissionBasisPoints);
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText =
+            "UPDATE Sellers " +
+            "SET FullName = $name, Phone = $phone, Email = $email, DefaultCommissionBasisPoints = $commissionBp " +
+            "WHERE SellerId = $id;";
+
+        command.Parameters.AddWithValue("$id", sellerId);
+        command.Parameters.AddWithValue("$name", input.FullName);
+        command.Parameters.AddWithValue("$phone", SqlHelpers.ToDbValue(input.Phone));
+        command.Parameters.AddWithValue("$email", SqlHelpers.ToDbValue(input.Email));
+        command.Parameters.AddWithValue("$commissionBp", input.DefaultCommissionBasisPoints);
+
         return command.ExecuteNonQuery();
     }
 
     public int SetActive(SqliteConnection connection, SqliteTransaction? transaction, long sellerId, bool isActive)
     {
-        using var command = connection.Command("UPDATE Sellers SET IsActive = $active WHERE SellerId = $id;", transaction)
-            .With("$id", sellerId)
-            .With("$active", isActive ? 1 : 0);
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "UPDATE Sellers SET IsActive = $active WHERE SellerId = $id;";
+
+        command.Parameters.AddWithValue("$id", sellerId);
+        command.Parameters.AddWithValue("$active", isActive ? 1 : 0);
+
         return command.ExecuteNonQuery();
     }
 
     public Seller? GetById(SqliteConnection connection, SqliteTransaction? transaction, long sellerId)
     {
-        using var command = connection.Command(SelectColumns + " WHERE s.SellerId = $id;", transaction).With("$id", sellerId);
-        using var reader = command.ExecuteReader();
-        return reader.Read() ? Map(reader) : null;
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = BaseSelectSql + " WHERE s.SellerId = $id;";
+        command.Parameters.AddWithValue("$id", sellerId);
+
+        using SqliteDataReader reader = command.ExecuteReader();
+        if (reader.Read())
+        {
+            return MapSeller(reader);
+        }
+
+        return null;
     }
 
-    /// <summary>Searches by name (contains) or phone (contains, ignoring punctuation).</summary>
-    public List<Seller> Search(SqliteConnection connection, string? text, bool activeOnly)
+    /// <summary>Searches sellers by name or phone number (ignoring phone punctuation).</summary>
+    public List<Seller> Search(SqliteConnection connection, string? searchText, bool activeOnly)
     {
-        var where = new List<string>();
-        using var command = connection.Command(string.Empty);
+        using SqliteCommand command = connection.CreateCommand();
+        List<string> conditions = new List<string>();
+
         if (activeOnly)
         {
-            where.Add("s.IsActive = 1");
+            conditions.Add("s.IsActive = 1");
         }
 
-        string search = (text ?? string.Empty).Trim();
-        if (search.Length > 0)
+        string text = (searchText ?? string.Empty).Trim();
+        if (text.Length > 0)
         {
-            string digits = SqlHelpers.DigitsOnly(search);
-            string clause = "(s.FullName LIKE $like ESCAPE '\\' OR IFNULL(s.Phone, '') LIKE $like ESCAPE '\\'";
-            command.With("$like", SqlHelpers.LikeContains(search));
+            string digits = SqlHelpers.ExtractDigitsOnly(text);
+            command.Parameters.AddWithValue("$like", SqlHelpers.BuildContainsPattern(text));
+
             if (digits.Length > 0)
             {
-                clause += $" OR {SqlHelpers.StripPhoneSql("s.Phone")} LIKE $digits ESCAPE '\\'";
-                command.With("$digits", SqlHelpers.LikeContains(digits));
+                string strippedPhoneSql = SqlHelpers.StripPhonePunctuationSql("s.Phone");
+                conditions.Add("(s.FullName LIKE $like ESCAPE '\\' OR IFNULL(s.Phone, '') LIKE $like ESCAPE '\\' OR " + strippedPhoneSql + " LIKE $digits ESCAPE '\\')");
+                command.Parameters.AddWithValue("$digits", SqlHelpers.BuildContainsPattern(digits));
             }
-
-            where.Add(clause + ")");
+            else
+            {
+                conditions.Add("(s.FullName LIKE $like ESCAPE '\\' OR IFNULL(s.Phone, '') LIKE $like ESCAPE '\\')");
+            }
         }
 
-        command.CommandText = SelectColumns
-            + (where.Count > 0 ? " WHERE " + string.Join(" AND ", where) : string.Empty)
-            + " ORDER BY s.IsActive DESC, s.FullName COLLATE NOCASE, s.SellerId;";
+        string sql = BaseSelectSql;
+        if (conditions.Count > 0)
+        {
+            sql += " WHERE " + string.Join(" AND ", conditions);
+        }
 
-        var result = new List<Seller>();
-        using var reader = command.ExecuteReader();
+        sql += " ORDER BY s.IsActive DESC, s.FullName COLLATE NOCASE, s.SellerId;";
+        command.CommandText = sql;
+
+        List<Seller> results = new List<Seller>();
+        using SqliteDataReader reader = command.ExecuteReader();
         while (reader.Read())
         {
-            result.Add(Map(reader));
+            results.Add(MapSeller(reader));
         }
 
-        return result;
+        return results;
     }
 
-    private static Seller Map(SqliteDataReader r) => new()
+    private static Seller MapSeller(SqliteDataReader reader)
     {
-        SellerId = r.GetInt64(r.GetOrdinal("SellerId")),
-        FullName = r.GetString(r.GetOrdinal("FullName")),
-        Phone = r.GetNullableString("Phone"),
-        Email = r.GetNullableString("Email"),
-        DefaultCommissionBasisPoints = r.GetInt32(r.GetOrdinal("DefaultCommissionBasisPoints")),
-        IsActive = r.GetInt64(r.GetOrdinal("IsActive")) == 1,
-        CreatedAtUtc = r.GetUtc("CreatedAt"),
-        UnpaidBalanceCents = r.GetInt64(r.GetOrdinal("UnpaidBalanceCents")),
-    };
+        Seller seller = new Seller();
+        seller.SellerId = reader.GetInt64(reader.GetOrdinal("SellerId"));
+        seller.FullName = reader.GetString(reader.GetOrdinal("FullName"));
+        seller.Phone = SqlHelpers.ReadNullableString(reader, "Phone");
+        seller.Email = SqlHelpers.ReadNullableString(reader, "Email");
+        seller.DefaultCommissionBasisPoints = reader.GetInt32(reader.GetOrdinal("DefaultCommissionBasisPoints"));
+        seller.IsActive = reader.GetInt64(reader.GetOrdinal("IsActive")) == 1;
+        seller.CreatedAtUtc = SqlHelpers.ReadUtcDateTime(reader, "CreatedAt");
+        seller.UnpaidBalanceCents = reader.GetInt64(reader.GetOrdinal("UnpaidBalanceCents"));
+        return seller;
+    }
 }

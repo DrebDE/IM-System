@@ -15,8 +15,6 @@ public sealed class WinFormsUiTests
         {
             using var main = new MainForm();
             using var about = new AboutDialog();
-            using var sellerDlg = new SellerEditDialog();
-            using var itemDlg = new ItemEditDialog();
             using var dash = new DashboardView();
             using var sellers = new SellersView();
             using var inventory = new InventoryView();
@@ -26,8 +24,6 @@ public sealed class WinFormsUiTests
 
             Assert.NotEmpty(main.Controls);
             Assert.NotEmpty(about.Controls);
-            Assert.NotEmpty(sellerDlg.Controls);
-            Assert.NotEmpty(itemDlg.Controls);
             Assert.NotEmpty(dash.Controls);
             Assert.NotEmpty(sellers.Controls);
             Assert.NotEmpty(inventory.Controls);
@@ -38,7 +34,7 @@ public sealed class WinFormsUiTests
     }
 
     [Fact]
-    public void WinFormsUi_FullWorkflow_DialogValidation_StalePreview_AndRestartPersistence()
+    public void WinFormsUi_FullWorkflow_InlineFormsValidation_StalePreview_AndRestartPersistence()
     {
         StaTestRunner.Run(() =>
         {
@@ -66,47 +62,42 @@ public sealed class WinFormsUiTests
                     main.Opacity = 0;
                     main.Show();
 
-                    // AboutDialog shows the active custom database path.
+                    // AboutDialog displays the active database path.
                     using (var about = new AboutDialog(services.Database.DatabasePath, isCustomDatabase: true))
                     {
                         Assert.Equal(services.Database.DatabasePath, about.DisplayedDatabasePath);
                     }
 
-                    // SellerEditDialog validates out-of-range commission and preserves entry before succeeding.
-                    using (var sellerDlg = new SellerEditDialog(services.Sellers))
-                    {
-                        Assert.False(sellerDlg.TrySaveForTest("Jamie Lin", "555-019-2020", "jamie@example.com", "150"));
-                        Assert.Contains(warnings, w => w.Contains("0% and 100%", StringComparison.OrdinalIgnoreCase));
+                    // Sellers inline form validates out-of-range commission, preserves input, and saves.
+                    main.NavigateTo(ViewKeys.Sellers);
+                    Assert.Null(main.SellersView.AddSellerForTest("Jamie Lin", "555-019-2020", "jamie@example.com", "150"));
+                    Assert.Contains(warnings, w => w.Contains("0% and 100%", StringComparison.OrdinalIgnoreCase));
+                    Assert.Equal("Jamie Lin", main.SellersView.FullNameInputText);
 
-                        warnings.Clear();
-                        Assert.True(sellerDlg.TrySaveForTest("Jamie Lin", "555-019-2020", "jamie@example.com", "20"));
-                        sellerId = sellerDlg.SavedSellerId;
-                    }
+                    warnings.Clear();
+                    long? createdSellerId = main.SellersView.AddSellerForTest("Jamie Lin", "555-019-2020", "jamie@example.com", "20");
+                    Assert.NotNull(createdSellerId);
+                    sellerId = createdSellerId.Value;
 
-                    // ItemEditDialog lists $50.00 item and rejects duplicate code regardless of case.
-                    using (var itemDlg = new ItemEditDialog(services))
-                    {
-                        Assert.True(itemDlg.TrySaveForTest("UI-001", sellerId, "Designer Purse", "Accessories", "Like New", "50.00"));
-                        item50Id = itemDlg.SavedItemId;
-                    }
-
-                    using (var dupDlg = new ItemEditDialog(services))
-                    {
-                        warnings.Clear();
-                        Assert.False(dupDlg.TrySaveForTest("ui-001", sellerId, "Duplicate Purse", "Accessories", "Good", "25.00"));
-                        Assert.Contains(warnings, w => w.Contains("already in use", StringComparison.OrdinalIgnoreCase));
-                    }
-
-                    // Navigate to Inventory and verify item is visible & editable.
+                    // Inventory inline form lists $50.00 item and rejects duplicate code regardless of letter case.
                     main.NavigateTo(ViewKeys.Inventory);
                     Assert.Equal(ViewKeys.Inventory, main.CurrentViewKey);
+                    long? createdItemId = main.InventoryView.AddItemForTest("UI-001", sellerId, "Designer Purse", "Accessories", "Like New", "50.00");
+                    Assert.NotNull(createdItemId);
+                    item50Id = createdItemId.Value;
+
+                    warnings.Clear();
+                    Assert.Null(main.InventoryView.AddItemForTest("ui-001", sellerId, "Duplicate Purse", "Accessories", "Good", "25.00"));
+                    Assert.Contains(warnings, w => w.Contains("already in use", StringComparison.OrdinalIgnoreCase));
+                    Assert.Equal("ui-001", main.InventoryView.ItemCodeInputText);
+
                     Assert.Equal(1, main.InventoryView.ItemCount);
                     Assert.True(main.InventoryView.SelectItemForTest(item50Id));
                     Assert.True(main.InventoryView.CanEditSelected);
                     Assert.True(main.InventoryView.CanWithdrawSelected);
                     Assert.True(main.InventoryView.CanSellSelected);
 
-                    // Navigate to Sales, find by code (case-insensitive), verify live preview, and record $50.00 sale.
+                    // Sales view: find by code (case-insensitive), verify live preview, and record $50.00 sale.
                     main.NavigateTo(ViewKeys.Sales);
                     Assert.True(main.SalesView.FindByCodeForTest("ui-001"));
                     Assert.Equal("50.00", main.SalesView.ActualPriceInputText);
@@ -125,7 +116,7 @@ public sealed class WinFormsUiTests
                     Assert.True(main.SalesView.RecordSaleForTest());
                     Assert.Equal(1, main.SalesView.HistoryRowCount);
 
-                    // Finding sold item by code reports warning and cannot be sold again.
+                    // Repeat sale lookup warns that item was already sold.
                     warnings.Clear();
                     Assert.False(main.SalesView.FindByCodeForTest("UI-001"));
                     Assert.Contains(warnings, w => w.Contains("already been sold", StringComparison.OrdinalIgnoreCase));
@@ -138,20 +129,19 @@ public sealed class WinFormsUiTests
                     Assert.Equal("$40.00", main.DashboardView.TotalOwedText);
                     Assert.Equal(1, main.DashboardView.RecentSalesRowCount);
 
-                    // Sellers view shows $40.00 balance and 1 item + 1 sale.
+                    // Sellers view shows $40.00 unpaid balance and 1 item + 1 sale.
                     main.NavigateTo(ViewKeys.Sellers);
                     Assert.True(main.SellersView.SelectSellerForTest(sellerId));
                     Assert.Contains("$40.00", main.SellersView.DisplayedBalanceText);
                     Assert.Equal(1, main.SellersView.SellerInventoryCount);
                     Assert.Equal(1, main.SellersView.SellerSalesCount);
 
-                    // Payouts view: test stale preview refresh when a new $10.05 @ 10% sale arrives before confirmation!
+                    // Payouts view: test stale preview refresh when a $10.05 @ 10% sale arrives before confirmation.
                     main.NavigateTo(ViewKeys.Payouts);
                     Assert.Equal(1, main.PayoutsView.SellersOwedCount);
                     Assert.True(main.PayoutsView.SelectSellerForTest(sellerId));
                     Assert.Contains("$40.00", main.PayoutsView.PreviewTotalText);
 
-                    // While PayoutsView is showing $40.00 preview, add and sell a $10.05 @ 10% item in the background.
                     item1005Id = services.Inventory.AddItem(new ItemInput
                     {
                         ItemCode = "UI-1005",
@@ -160,7 +150,7 @@ public sealed class WinFormsUiTests
                         Category = "Home Decor",
                         Condition = "New",
                         AskingPriceCents = 1005,
-                        CommissionBasisPoints = 1000, // 10% -> $1.01 comm, $9.04 share
+                        CommissionBasisPoints = 1000,
                     });
                     services.Sales.RecordSale(new SaleRequest
                     {
@@ -169,7 +159,7 @@ public sealed class WinFormsUiTests
                         ExpectedCommissionBasisPoints = 1000,
                     });
 
-                    // First payout click sees stale preview -> refreshes preview to $49.04 and does NOT save!
+                    // First payout click sees stale preview -> refreshes preview to $49.04 without saving.
                     warnings.Clear();
                     Assert.False(main.PayoutsView.RecordPayoutForTest("Check", "Check #900"));
                     Assert.Contains(warnings, w => w.Contains("changed since the preview", StringComparison.OrdinalIgnoreCase));
@@ -177,7 +167,7 @@ public sealed class WinFormsUiTests
                     Assert.Equal(2, main.PayoutsView.UnpaidSalesRowCount);
                     Assert.Equal(0, main.PayoutsView.PayoutHistoryRowCount);
 
-                    // Now confirm again against the refreshed $49.04 preview -> succeeds!
+                    // Confirm again against refreshed $49.04 preview -> succeeds.
                     Assert.True(main.PayoutsView.RecordPayoutForTest("Check", "Check #900"));
                     Assert.Equal(0, main.PayoutsView.SellersOwedCount);
                     Assert.Equal(1, main.PayoutsView.PayoutHistoryRowCount);
@@ -191,7 +181,6 @@ public sealed class WinFormsUiTests
                     Assert.Contains("$11.01", main.ReportsView.SalesTotalsText);
                     Assert.Contains("$49.04", main.ReportsView.SalesTotalsText);
 
-                    // Empty date range shows clear no-results overlay.
                     main.ReportsView.RunSalesSummaryForTest(today.AddDays(-10), today.AddDays(-1));
                     Assert.Equal(0, main.ReportsView.SalesReportRowCount);
                     Assert.True(main.ReportsView.SalesReportEmptyVisible);
@@ -202,7 +191,7 @@ public sealed class WinFormsUiTests
                     Assert.Contains("$49.04", main.ReportsView.PayoutTotalsText);
                 }
 
-                // Simulate restarting the desktop application with a brand new AppServices + MainForm on the same DB.
+                // Restart application with a fresh MainForm + AppServices on the same SQLite database.
                 AppServices restartedServices = scope.Open(clock);
                 using (var restartedMain = new MainForm(restartedServices, isCustomDatabase: true))
                 {
@@ -220,13 +209,12 @@ public sealed class WinFormsUiTests
                     Assert.Equal(2, restartedMain.SellersView.SellerSalesCount);
                     Assert.Equal(1, restartedMain.SellersView.SellerPayoutsCount);
 
-                    // Deactivate seller via SellersView and verify inactive seller still appears when searching.
                     restartedMain.SellersView.ToggleSelectedSellerActiveForTest();
                     Assert.False(restartedMain.SellersView.SelectedSeller!.IsActive);
                     restartedMain.SellersView.SearchForTest("5550192020", includeInactive: true);
                     Assert.Equal(1, restartedMain.SellersView.SellerCount);
 
-                    // Verify every DataGridView across all views is strictly read-only.
+                    // Verify every DataGridView across all tabs is read-only.
                     foreach (DataGridView grid in FindControls<DataGridView>(restartedMain))
                     {
                         Assert.True(grid.ReadOnly, $"Grid {grid.Name} should be ReadOnly.");

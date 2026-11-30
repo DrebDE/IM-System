@@ -4,8 +4,8 @@ using Microsoft.Data.Sqlite;
 namespace ConsignmentStore.Core.Data;
 
 /// <summary>
-/// Owns the SQLite database file: opens connections (with foreign keys enforced on every
-/// connection) and creates the schema from the embedded schema.sql on first use.
+/// Handles the SQLite database file and opens connections.
+/// Every connection enables foreign keys so related records stay consistent.
 /// </summary>
 public sealed class Database
 {
@@ -23,42 +23,63 @@ public sealed class Database
             throw new ArgumentException("A database path is required.", nameof(databasePath));
         }
 
+        // Turn the path into a full path and build the SQLite connection string.
         DatabasePath = Path.GetFullPath(databasePath);
-        _connectionString = new SqliteConnectionStringBuilder
-        {
-            DataSource = DatabasePath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            ForeignKeys = true,
-            Pooling = false,
-            DefaultTimeout = 30,
-        }.ToString();
+
+        SqliteConnectionStringBuilder builder = new SqliteConnectionStringBuilder();
+        builder.DataSource = DatabasePath;
+        builder.Mode = SqliteOpenMode.ReadWriteCreate;
+        builder.ForeignKeys = true;
+        builder.Pooling = false;
+        builder.DefaultTimeout = 30;
+        _connectionString = builder.ToString();
     }
 
     public string DatabasePath { get; }
 
-    /// <summary>%LOCALAPPDATA%\ConsignmentStore</summary>
-    public static string DefaultFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppFolderName);
+    /// <summary>Default folder: %LOCALAPPDATA%\ConsignmentStore</summary>
+    public static string DefaultFolder
+    {
+        get
+        {
+            string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            return Path.Combine(localAppData, AppFolderName);
+        }
+    }
 
-    /// <summary>%LOCALAPPDATA%\ConsignmentStore\consignment.db</summary>
-    public static string DefaultDatabasePath => Path.Combine(DefaultFolder, DefaultFileName);
+    /// <summary>Default database file: %LOCALAPPDATA%\ConsignmentStore\consignment.db</summary>
+    public static string DefaultDatabasePath
+    {
+        get { return Path.Combine(DefaultFolder, DefaultFileName); }
+    }
 
-    /// <summary>%LOCALAPPDATA%\ConsignmentStore\consignment-demo.db (sample data only).</summary>
-    public static string DefaultDemoDatabasePath => Path.Combine(DefaultFolder, DemoFileName);
+    /// <summary>Separate demo database file: %LOCALAPPDATA%\ConsignmentStore\consignment-demo.db</summary>
+    public static string DefaultDemoDatabasePath
+    {
+        get { return Path.Combine(DefaultFolder, DemoFileName); }
+    }
 
-    /// <summary>Opens a new connection with foreign keys enabled.</summary>
+    /// <summary>
+    /// Opens a fresh connection to the SQLite file and enables foreign key checks.
+    /// Every repository query uses this method so foreign keys are never forgotten.
+    /// </summary>
     public SqliteConnection OpenConnection()
     {
-        var connection = new SqliteConnection(_connectionString);
+        SqliteConnection connection = new SqliteConnection(_connectionString);
         connection.Open();
+
         try
         {
-            using var command = connection.CreateCommand();
-            command.CommandText = "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
-            command.ExecuteNonQuery();
+            // Step 1: Turn on foreign key constraints and set a 5-second lock wait timeout.
+            using SqliteCommand pragmaCommand = connection.CreateCommand();
+            pragmaCommand.CommandText = "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;";
+            pragmaCommand.ExecuteNonQuery();
 
-            command.CommandText = "PRAGMA foreign_keys;";
-            if (Convert.ToInt64(command.ExecuteScalar()) != 1)
+            // Step 2: Confirm SQLite actually enabled foreign keys (1 = ON).
+            using SqliteCommand checkCommand = connection.CreateCommand();
+            checkCommand.CommandText = "PRAGMA foreign_keys;";
+            long isForeignKeysOn = Convert.ToInt64(checkCommand.ExecuteScalar());
+            if (isForeignKeysOn != 1)
             {
                 throw new InvalidOperationException("SQLite foreign key enforcement could not be enabled.");
             }
@@ -73,18 +94,20 @@ public sealed class Database
     }
 
     /// <summary>
-    /// Creates the database file and schema if needed. Existing data is never modified.
-    /// Returns true when the schema was created by this call.
+    /// Automatically creates the database file and tables on first launch using schema.sql.
+    /// If the database is already created (version 1), existing data is preserved.
     /// </summary>
     public bool Initialize()
     {
+        // Make sure the folder exists before creating the .db file.
         string? folder = Path.GetDirectoryName(DatabasePath);
         if (!string.IsNullOrEmpty(folder))
         {
             Directory.CreateDirectory(folder);
         }
 
-        using var connection = OpenConnection();
+        using SqliteConnection connection = OpenConnection();
+
         long version = GetUserVersion(connection);
         if (version > CurrentSchemaVersion)
         {
@@ -92,42 +115,49 @@ public sealed class Database
                 $"The database at '{DatabasePath}' uses schema version {version}, which is newer than this application supports ({CurrentSchemaVersion}).");
         }
 
+        // Already initialized: do not touch existing tables or data.
         if (version == CurrentSchemaVersion)
         {
             return false;
         }
 
-        using var transaction = connection.BeginTransaction();
-        using (var command = connection.CreateCommand())
-        {
-            command.Transaction = transaction;
-            command.CommandText = ReadEmbeddedScript("schema.sql");
-            command.ExecuteNonQuery();
-        }
-
+        // First launch: execute schema.sql inside one transaction.
+        using SqliteTransaction transaction = connection.BeginTransaction();
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = ReadEmbeddedScript("schema.sql");
+        command.ExecuteNonQuery();
         transaction.Commit();
+
         return true;
     }
 
+    /// <summary>Reads SQLite's user_version number (0 = brand new empty database).</summary>
     public long GetUserVersion(SqliteConnection connection)
     {
-        using var command = connection.CreateCommand();
+        using SqliteCommand command = connection.CreateCommand();
         command.CommandText = "PRAGMA user_version;";
         return Convert.ToInt64(command.ExecuteScalar());
     }
 
-    /// <summary>True when the database contains no sellers, items, sales or payouts.</summary>
+    /// <summary>Checks whether all four main tables are empty.</summary>
     public bool IsEmpty()
     {
-        using var connection = OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = "SELECT (SELECT COUNT(*) FROM Sellers) + (SELECT COUNT(*) FROM Items) + (SELECT COUNT(*) FROM Sales) + (SELECT COUNT(*) FROM Payouts);";
-        return Convert.ToInt64(command.ExecuteScalar()) == 0;
+        using SqliteConnection connection = OpenConnection();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText =
+            "SELECT (SELECT COUNT(*) FROM Sellers) " +
+            "+ (SELECT COUNT(*) FROM Items) " +
+            "+ (SELECT COUNT(*) FROM Sales) " +
+            "+ (SELECT COUNT(*) FROM Payouts);";
+
+        long totalRows = Convert.ToInt64(command.ExecuteScalar());
+        return totalRows == 0;
     }
 
     /// <summary>
-    /// Loads the embedded sample-data.sql into this (empty) database in one transaction.
-    /// Refuses to run against a database that already contains data.
+    /// Runs sample-data.sql inside one transaction to populate an empty demo database.
+    /// Refuses to run if the database already has any records.
     /// </summary>
     public void LoadSampleData()
     {
@@ -137,24 +167,26 @@ public sealed class Database
             throw new InvalidOperationException("Sample data can only be loaded into an empty database.");
         }
 
-        using var connection = OpenConnection();
-        using var transaction = connection.BeginTransaction();
-        using (var command = connection.CreateCommand())
-        {
-            command.Transaction = transaction;
-            command.CommandText = ReadEmbeddedScript("sample-data.sql");
-            command.ExecuteNonQuery();
-        }
-
+        using SqliteConnection connection = OpenConnection();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = ReadEmbeddedScript("sample-data.sql");
+        command.ExecuteNonQuery();
         transaction.Commit();
     }
 
-    internal static string ReadEmbeddedScript(string name)
+    /// <summary>Reads schema.sql or sample-data.sql that was embedded into the compiled assembly.</summary>
+    internal static string ReadEmbeddedScript(string fileName)
     {
-        string resourceName = "ConsignmentStore.Core." + name;
-        using Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"Embedded resource '{resourceName}' was not found.");
-        using var reader = new StreamReader(stream);
+        string resourceName = "ConsignmentStore.Core." + fileName;
+        using Stream? stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
+        if (stream == null)
+        {
+            throw new InvalidOperationException($"Embedded resource '{resourceName}' was not found.");
+        }
+
+        using StreamReader reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }
 }

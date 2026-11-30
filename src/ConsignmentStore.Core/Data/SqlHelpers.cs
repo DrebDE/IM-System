@@ -3,60 +3,113 @@ using Microsoft.Data.Sqlite;
 
 namespace ConsignmentStore.Core.Data;
 
-/// <summary>Small helpers for building parameterized commands and reading values.</summary>
+/// <summary>
+/// Simple, small helper methods used by the repository classes to read nullable columns
+/// from SqliteDataReader and prepare safe LIKE search patterns.
+/// </summary>
 internal static class SqlHelpers
 {
-    public static SqliteCommand Command(this SqliteConnection connection, string sql, SqliteTransaction? transaction = null)
+    /// <summary>Converts C# null to DBNull.Value so SQLite stores NULL cleanly.</summary>
+    public static object ToDbValue(object? value)
     {
-        var command = connection.CreateCommand();
-        command.CommandText = sql;
-        command.Transaction = transaction;
-        return command;
+        if (value == null)
+        {
+            return DBNull.Value;
+        }
+
+        return value;
     }
 
-    public static SqliteCommand With(this SqliteCommand command, string name, object? value)
-    {
-        command.Parameters.AddWithValue(name, value ?? DBNull.Value);
-        return command;
-    }
-
-    public static long ExecuteInt64(this SqliteCommand command)
+    /// <summary>Reads an integer result from ExecuteScalar, returning 0 if NULL.</summary>
+    public static long ReadLongScalar(SqliteCommand command)
     {
         object? result = command.ExecuteScalar();
-        return result is null || result is DBNull ? 0 : Convert.ToInt64(result);
+        if (result == null || result == DBNull.Value)
+        {
+            return 0;
+        }
+
+        return Convert.ToInt64(result);
     }
 
-    public static string? GetNullableString(this SqliteDataReader reader, string column)
+    /// <summary>Reads a text column that may be NULL in SQLite.</summary>
+    public static string? ReadNullableString(SqliteDataReader reader, string columnName)
     {
-        int ordinal = reader.GetOrdinal(column);
-        return reader.IsDBNull(ordinal) ? null : reader.GetString(ordinal);
+        int index = reader.GetOrdinal(columnName);
+        if (reader.IsDBNull(index))
+        {
+            return null;
+        }
+
+        return reader.GetString(index);
     }
 
-    public static long? GetNullableInt64(this SqliteDataReader reader, string column)
+    /// <summary>Reads an integer column that may be NULL in SQLite.</summary>
+    public static long? ReadNullableLong(SqliteDataReader reader, string columnName)
     {
-        int ordinal = reader.GetOrdinal(column);
-        return reader.IsDBNull(ordinal) ? null : reader.GetInt64(ordinal);
+        int index = reader.GetOrdinal(columnName);
+        if (reader.IsDBNull(index))
+        {
+            return null;
+        }
+
+        return reader.GetInt64(index);
     }
 
-    public static DateTime GetUtc(this SqliteDataReader reader, string column) =>
-        DbTime.FromDb(reader.GetString(reader.GetOrdinal(column)));
-
-    public static DateTime? GetNullableUtc(this SqliteDataReader reader, string column)
+    /// <summary>Reads a required UTC timestamp column and converts it to a DateTime (UTC).</summary>
+    public static DateTime ReadUtcDateTime(SqliteDataReader reader, string columnName)
     {
-        string? text = reader.GetNullableString(column);
-        return text is null ? null : DbTime.FromDb(text);
+        int index = reader.GetOrdinal(columnName);
+        return DbTime.FromDb(reader.GetString(index));
     }
 
-    /// <summary>Escapes LIKE wildcards; use with <c>ESCAPE '\'</c>.</summary>
-    public static string LikeContains(string text) =>
-        "%" + text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+    /// <summary>Reads an optional UTC timestamp column.</summary>
+    public static DateTime? ReadNullableUtcDateTime(SqliteDataReader reader, string columnName)
+    {
+        string? text = ReadNullableString(reader, columnName);
+        if (text == null)
+        {
+            return null;
+        }
 
-    public static string DigitsOnly(string text) => new(text.Where(char.IsDigit).ToArray());
+        return DbTime.FromDb(text);
+    }
 
-    /// <summary>SQL expression that strips common phone punctuation from a column.</summary>
-    public static string StripPhoneSql(string column) =>
-        $"REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(IFNULL({column}, ''), '-', ''), ' ', ''), '(', ''), ')', ''), '.', ''), '+', '')";
+    /// <summary>Wraps text with % wildcards for SQL LIKE and escapes special characters.</summary>
+    public static string BuildContainsPattern(string text)
+    {
+        string escaped = text
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
+        return "%" + escaped + "%";
+    }
 
-    public static bool IsUniqueConstraint(SqliteException ex) =>
-        ex.SqliteErrorCode == 19 && (ex.SqliteExtendedErrorCode == 2067 || ex.SqliteExtendedErrorCode == 1555);
+    /// <summary>Extracts only the digits from a phone search string (e.g. "(555) 123" -> "555123").</summary>
+    public static string ExtractDigitsOnly(string text)
+    {
+        List<char> digits = new List<char>();
+        foreach (char c in text)
+        {
+            if (char.IsDigit(c))
+            {
+                digits.Add(c);
+            }
+        }
+
+        return new string(digits.ToArray());
+    }
+
+    /// <summary>SQL expression that removes dashes, spaces, parentheses, dots, and plus signs from a phone column.</summary>
+    public static string StripPhonePunctuationSql(string columnName)
+    {
+        return "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(IFNULL(" + columnName + ", ''), '-', ''), ' ', ''), '(', ''), ')', ''), '.', ''), '+', '')";
+    }
+
+    /// <summary>Returns true if a SqliteException was caused by a UNIQUE or PRIMARY KEY constraint.</summary>
+    public static bool IsUniqueConstraintError(SqliteException ex)
+    {
+        return ex.SqliteErrorCode == 19
+            && (ex.SqliteExtendedErrorCode == 2067 || ex.SqliteExtendedErrorCode == 1555);
+    }
 }
