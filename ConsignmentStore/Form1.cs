@@ -46,7 +46,7 @@ public partial class Form1 : Form
         isLoadingFilter = true;
         cmbFilterStatus.Items.AddRange(new object[]
         {
-            "All statuses", "Available", "Unpaid", "Paid"
+            "All", "Available", "Unpaid", "Paid"
         });
         cmbFilterStatus.SelectedIndex = 0;
         isLoadingFilter = false;
@@ -59,16 +59,15 @@ public partial class Form1 : Form
             return;
         }
 
-        string selectedFilter = cmbFilterStatus.SelectedItem?.ToString() ?? "All statuses";
-        string statusParam = selectedFilter == "All statuses" ? "All" : selectedFilter;
-        List<ConsignmentItem> rows = db.GetItems(txtSearch.Text, statusParam);
+        string status = cmbFilterStatus.SelectedItem?.ToString() ?? "All";
+        List<ConsignmentItem> rows = db.GetItems(txtSearch.Text, status);
 
         dgvItems.DataSource = null;
         dgvItems.DataSource = rows;
 
         SetupColumns();
-        ApplyStatusColors();
-        UpdateSummaryCards();
+        ApplyRowColors();
+        UpdateSummaryBoxes();
 
         lblItemCount.Text = rows.Count == 1 ? "1 item" : $"{rows.Count} items";
 
@@ -103,9 +102,6 @@ public partial class Form1 : Form
             return;
         }
 
-        dgvItems.DefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
-
-        // Show only the 6 clean columns in the main table
         foreach (DataGridViewColumn col in dgvItems.Columns)
         {
             col.Visible = false;
@@ -135,30 +131,29 @@ public partial class Form1 : Form
         col.FillWeight = fillWeight;
     }
 
-    private void ApplyStatusColors()
+    private void ApplyRowColors()
     {
         foreach (DataGridViewRow row in dgvItems.Rows)
         {
             if (row.DataBoundItem is ConsignmentItem item)
             {
-                DataGridViewCell statusCell = row.Cells["Status"];
-                if (item.Status == "Available")
+                if (item.Status == "Paid")
                 {
-                    statusCell.Style.ForeColor = Color.RoyalBlue;
+                    row.DefaultCellStyle.ForeColor = Color.DarkGreen;
                 }
                 else if (item.Status == "Unpaid")
                 {
-                    statusCell.Style.ForeColor = Color.DarkGoldenrod;
+                    row.DefaultCellStyle.ForeColor = Color.DarkRed;
                 }
-                else if (item.Status == "Paid")
+                else
                 {
-                    statusCell.Style.ForeColor = Color.DarkGreen;
+                    row.DefaultCellStyle.ForeColor = SystemColors.ControlText;
                 }
             }
         }
     }
 
-    private void UpdateSummaryCards()
+    private void UpdateSummaryBoxes()
     {
         if (db == null)
         {
@@ -213,10 +208,9 @@ public partial class Form1 : Form
             cmbPaymentMethod.SelectedIndex = 0;
         }
 
-        string statusText = item.Status == "Paid" && !string.IsNullOrEmpty(item.PaymentMethod)
-            ? $"{item.ItemCode} · Paid ({item.PaymentMethod})"
-            : $"{item.ItemCode} · {item.Status}";
-        lblDetailStatus.Text = statusText;
+        lblDetailStatus.Text = item.Status == "Paid" && !string.IsNullOrEmpty(item.PaymentMethod)
+            ? $"Status: Paid ({item.PaymentMethod})"
+            : $"Status: {item.Status}";
 
         SetFieldsEditable(item.Status == "Available");
         UpdatePreview();
@@ -228,9 +222,8 @@ public partial class Form1 : Form
         selectedItem = null;
         dgvItems.ClearSelection();
 
-        string nextCode = db != null ? db.GetNextItemCode() : "CS-101";
-        txtItemCode.Text = nextCode;
-        lblDetailStatus.Text = $"{nextCode} · New item";
+        txtItemCode.Text = db != null ? db.GetNextItemCode() : "CS-101";
+        lblDetailStatus.Text = "Status: New Item";
 
         txtItemName.Clear();
         txtSellerName.Clear();
@@ -259,7 +252,7 @@ public partial class Form1 : Form
         bool isAvailable = selectedItem != null && selectedItem.Status == "Available";
         bool isUnpaid = selectedItem != null && selectedItem.Status == "Unpaid";
 
-        btnSave.Text = isNew ? "Add item" : "Save changes";
+        btnSave.Text = isNew ? "Add Item" : "Save Changes";
         btnSave.Enabled = isNew || isAvailable;
         btnDelete.Enabled = isAvailable;
         btnMarkSold.Enabled = isAvailable;
@@ -472,10 +465,16 @@ public partial class Form1 : Form
         RefreshTable(id);
     }
 
-    private void TxtSearch_TextChanged(object? sender, EventArgs e)
+    private void BtnSearch_Click(object? sender, EventArgs e)
     {
-        if (!isLoadingFilter)
+        RefreshTable();
+    }
+
+    private void TxtSearch_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Enter)
         {
+            e.SuppressKeyPress = true;
             RefreshTable();
         }
     }

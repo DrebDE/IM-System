@@ -3,8 +3,6 @@ namespace ConsignmentStore;
 partial class Form1
 {
     private System.ComponentModel.IContainer components = null;
-    private Label lblTitle;
-    private TableLayoutPanel tblStats;
     private GroupBox grpStatAvailable;
     private Label lblStatAvailable;
     private GroupBox grpStatSales;
@@ -14,10 +12,13 @@ partial class Form1
     private GroupBox grpStatOwed;
     private Label lblStatOwed;
     private GroupBox grpInventory;
-    private Button btnNewItem;
+    private Label lblSearch;
     private TextBox txtSearch;
-    private ComboBox cmbFilterStatus;
+    private Button btnSearch;
     private Button btnClearSearch;
+    private Label lblFilterStatus;
+    private ComboBox cmbFilterStatus;
+    private Button btnNewItem;
     private DataGridView dgvItems;
     private Label lblItemCount;
     private GroupBox grpDetails;
@@ -60,8 +61,6 @@ partial class Form1
     private void InitializeComponent()
     {
         components = new System.ComponentModel.Container();
-        lblTitle = new Label();
-        tblStats = new TableLayoutPanel();
         grpStatAvailable = new GroupBox();
         lblStatAvailable = new Label();
         grpStatSales = new GroupBox();
@@ -73,10 +72,13 @@ partial class Form1
         grpInventory = new GroupBox();
         lblItemCount = new Label();
         dgvItems = new DataGridView();
-        btnClearSearch = new Button();
-        cmbFilterStatus = new ComboBox();
-        txtSearch = new TextBox();
         btnNewItem = new Button();
+        cmbFilterStatus = new ComboBox();
+        lblFilterStatus = new Label();
+        btnClearSearch = new Button();
+        btnSearch = new Button();
+        txtSearch = new TextBox();
+        lblSearch = new Label();
         grpDetails = new GroupBox();
         btnMarkPaid = new Button();
         btnMarkSold = new Button();
@@ -101,7 +103,6 @@ partial class Form1
         txtItemCode = new TextBox();
         lblItemCode = new Label();
         lblDetailStatus = new Label();
-        tblStats.SuspendLayout();
         grpStatAvailable.SuspendLayout();
         grpStatSales.SuspendLayout();
         grpStatCommission.SuspendLayout();
@@ -111,184 +112,173 @@ partial class Form1
         grpDetails.SuspendLayout();
         SuspendLayout();
 
-        // Title
-        lblTitle.AutoSize = true;
-        lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold, GraphicsUnit.Point);
-        lblTitle.Location = new Point(16, 12);
-        lblTitle.Name = "lblTitle";
-        lblTitle.Size = new Size(205, 30);
-        lblTitle.TabIndex = 0;
-        lblTitle.Text = "Consignment Store";
-
-        // 4 Top Summary Boxes
-        tblStats.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        tblStats.ColumnCount = 4;
-        tblStats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        tblStats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        tblStats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        tblStats.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        tblStats.Controls.Add(grpStatAvailable, 0, 0);
-        tblStats.Controls.Add(grpStatSales, 1, 0);
-        tblStats.Controls.Add(grpStatCommission, 2, 0);
-        tblStats.Controls.Add(grpStatOwed, 3, 0);
-        tblStats.Location = new Point(16, 48);
-        tblStats.Name = "tblStats";
-        tblStats.RowCount = 1;
-        tblStats.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-        tblStats.Size = new Size(988, 68);
-        tblStats.TabIndex = 1;
-
+        // Top 4 plain GroupBox summary boxes (standard WinForms)
         grpStatAvailable.Controls.Add(lblStatAvailable);
-        grpStatAvailable.Dock = DockStyle.Fill;
-        grpStatAvailable.Location = new Point(0, 0);
-        grpStatAvailable.Margin = new Padding(0, 0, 8, 0);
+        grpStatAvailable.Location = new Point(12, 12);
         grpStatAvailable.Name = "grpStatAvailable";
-        grpStatAvailable.Size = new Size(239, 68);
+        grpStatAvailable.Size = new Size(238, 56);
         grpStatAvailable.TabIndex = 0;
         grpStatAvailable.TabStop = false;
-        grpStatAvailable.Text = "Available items";
+        grpStatAvailable.Text = "Available Items";
 
         lblStatAvailable.AutoSize = true;
-        lblStatAvailable.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point);
-        lblStatAvailable.Location = new Point(12, 26);
+        lblStatAvailable.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
+        lblStatAvailable.Location = new Point(12, 24);
         lblStatAvailable.Name = "lblStatAvailable";
-        lblStatAvailable.Size = new Size(22, 25);
+        lblStatAvailable.Size = new Size(16, 17);
         lblStatAvailable.TabIndex = 0;
         lblStatAvailable.Text = "0";
 
         grpStatSales.Controls.Add(lblStatSales);
-        grpStatSales.Dock = DockStyle.Fill;
-        grpStatSales.Location = new Point(251, 0);
-        grpStatSales.Margin = new Padding(4, 0, 8, 0);
+        grpStatSales.Location = new Point(260, 12);
         grpStatSales.Name = "grpStatSales";
-        grpStatSales.Size = new Size(235, 68);
+        grpStatSales.Size = new Size(238, 56);
         grpStatSales.TabIndex = 1;
         grpStatSales.TabStop = false;
-        grpStatSales.Text = "Total sales";
+        grpStatSales.Text = "Total Sales";
 
         lblStatSales.AutoSize = true;
-        lblStatSales.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point);
-        lblStatSales.Location = new Point(12, 26);
+        lblStatSales.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
+        lblStatSales.Location = new Point(12, 24);
         lblStatSales.Name = "lblStatSales";
-        lblStatSales.Size = new Size(64, 25);
+        lblStatSales.Size = new Size(44, 17);
         lblStatSales.TabIndex = 0;
         lblStatSales.Text = "₱0.00";
 
         grpStatCommission.Controls.Add(lblStatCommission);
-        grpStatCommission.Dock = DockStyle.Fill;
-        grpStatCommission.Location = new Point(498, 0);
-        grpStatCommission.Margin = new Padding(4, 0, 8, 0);
+        grpStatCommission.Location = new Point(508, 12);
         grpStatCommission.Name = "grpStatCommission";
-        grpStatCommission.Size = new Size(235, 68);
+        grpStatCommission.Size = new Size(238, 56);
         grpStatCommission.TabIndex = 2;
         grpStatCommission.TabStop = false;
-        grpStatCommission.Text = "Store commission";
+        grpStatCommission.Text = "Store Commission";
 
         lblStatCommission.AutoSize = true;
-        lblStatCommission.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point);
-        lblStatCommission.Location = new Point(12, 26);
+        lblStatCommission.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
+        lblStatCommission.Location = new Point(12, 24);
         lblStatCommission.Name = "lblStatCommission";
-        lblStatCommission.Size = new Size(64, 25);
+        lblStatCommission.Size = new Size(44, 17);
         lblStatCommission.TabIndex = 0;
         lblStatCommission.Text = "₱0.00";
 
         grpStatOwed.Controls.Add(lblStatOwed);
-        grpStatOwed.Dock = DockStyle.Fill;
-        grpStatOwed.Location = new Point(745, 0);
-        grpStatOwed.Margin = new Padding(4, 0, 0, 0);
+        grpStatOwed.Location = new Point(756, 12);
         grpStatOwed.Name = "grpStatOwed";
-        grpStatOwed.Size = new Size(243, 68);
+        grpStatOwed.Size = new Size(242, 56);
         grpStatOwed.TabIndex = 3;
         grpStatOwed.TabStop = false;
-        grpStatOwed.Text = "Owed to sellers";
+        grpStatOwed.Text = "Owed to Sellers";
 
         lblStatOwed.AutoSize = true;
-        lblStatOwed.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point);
-        lblStatOwed.Location = new Point(12, 26);
+        lblStatOwed.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
+        lblStatOwed.Location = new Point(12, 24);
         lblStatOwed.Name = "lblStatOwed";
-        lblStatOwed.Size = new Size(64, 25);
+        lblStatOwed.Size = new Size(44, 17);
         lblStatOwed.TabIndex = 0;
         lblStatOwed.Text = "₱0.00";
 
-        // Left Section: Inventory
+        // Left: Inventory GroupBox
         grpInventory.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         grpInventory.Controls.Add(lblItemCount);
         grpInventory.Controls.Add(dgvItems);
-        grpInventory.Controls.Add(btnClearSearch);
-        grpInventory.Controls.Add(cmbFilterStatus);
-        grpInventory.Controls.Add(txtSearch);
         grpInventory.Controls.Add(btnNewItem);
-        grpInventory.Location = new Point(16, 128);
+        grpInventory.Controls.Add(cmbFilterStatus);
+        grpInventory.Controls.Add(lblFilterStatus);
+        grpInventory.Controls.Add(btnClearSearch);
+        grpInventory.Controls.Add(btnSearch);
+        grpInventory.Controls.Add(txtSearch);
+        grpInventory.Controls.Add(lblSearch);
+        grpInventory.Location = new Point(12, 76);
         grpInventory.Name = "grpInventory";
-        grpInventory.Size = new Size(668, 480);
-        grpInventory.TabIndex = 2;
+        grpInventory.Size = new Size(672, 492);
+        grpInventory.TabIndex = 4;
         grpInventory.TabStop = false;
         grpInventory.Text = "Inventory";
 
-        btnNewItem.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnNewItem.Location = new Point(558, 18);
-        btnNewItem.Name = "btnNewItem";
-        btnNewItem.Size = new Size(96, 28);
-        btnNewItem.TabIndex = 0;
-        btnNewItem.Text = "+ New item";
-        btnNewItem.UseVisualStyleBackColor = true;
-        btnNewItem.Click += BtnNewItem_Click;
+        lblSearch.AutoSize = true;
+        lblSearch.Location = new Point(12, 22);
+        lblSearch.Name = "lblSearch";
+        lblSearch.Size = new Size(124, 15);
+        lblSearch.TabIndex = 0;
+        lblSearch.Text = "Search Code or Seller";
 
         txtSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        txtSearch.Location = new Point(14, 54);
+        txtSearch.Location = new Point(12, 40);
         txtSearch.Name = "txtSearch";
-        txtSearch.PlaceholderText = "Search code or seller";
-        txtSearch.Size = new Size(424, 23);
+        txtSearch.Size = new Size(246, 23);
         txtSearch.TabIndex = 1;
-        txtSearch.TextChanged += TxtSearch_TextChanged;
+        txtSearch.KeyDown += TxtSearch_KeyDown;
+
+        btnSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnSearch.Location = new Point(264, 38);
+        btnSearch.Name = "btnSearch";
+        btnSearch.Size = new Size(72, 26);
+        btnSearch.TabIndex = 2;
+        btnSearch.Text = "Search";
+        btnSearch.UseVisualStyleBackColor = true;
+        btnSearch.Click += BtnSearch_Click;
+
+        btnClearSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnClearSearch.Location = new Point(342, 38);
+        btnClearSearch.Name = "btnClearSearch";
+        btnClearSearch.Size = new Size(76, 26);
+        btnClearSearch.TabIndex = 3;
+        btnClearSearch.Text = "Show All";
+        btnClearSearch.UseVisualStyleBackColor = true;
+        btnClearSearch.Click += BtnClearSearch_Click;
+
+        lblFilterStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        lblFilterStatus.AutoSize = true;
+        lblFilterStatus.Location = new Point(428, 22);
+        lblFilterStatus.Name = "lblFilterStatus";
+        lblFilterStatus.Size = new Size(84, 15);
+        lblFilterStatus.TabIndex = 4;
+        lblFilterStatus.Text = "Filter by Status";
 
         cmbFilterStatus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         cmbFilterStatus.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbFilterStatus.FormattingEnabled = true;
-        cmbFilterStatus.Location = new Point(446, 54);
+        cmbFilterStatus.Location = new Point(428, 40);
         cmbFilterStatus.Name = "cmbFilterStatus";
-        cmbFilterStatus.Size = new Size(134, 23);
-        cmbFilterStatus.TabIndex = 2;
+        cmbFilterStatus.Size = new Size(124, 23);
+        cmbFilterStatus.TabIndex = 5;
         cmbFilterStatus.SelectedIndexChanged += CmbFilterStatus_SelectedIndexChanged;
 
-        btnClearSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnClearSearch.Location = new Point(588, 52);
-        btnClearSearch.Name = "btnClearSearch";
-        btnClearSearch.Size = new Size(66, 26);
-        btnClearSearch.TabIndex = 3;
-        btnClearSearch.Text = "Clear";
-        btnClearSearch.UseVisualStyleBackColor = true;
-        btnClearSearch.Click += BtnClearSearch_Click;
+        btnNewItem.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnNewItem.Location = new Point(560, 38);
+        btnNewItem.Name = "btnNewItem";
+        btnNewItem.Size = new Size(98, 26);
+        btnNewItem.TabIndex = 6;
+        btnNewItem.Text = "New Item";
+        btnNewItem.UseVisualStyleBackColor = true;
+        btnNewItem.Click += BtnNewItem_Click;
 
+        // Default WinForms DataGridView
         dgvItems.AllowUserToAddRows = false;
         dgvItems.AllowUserToDeleteRows = false;
         dgvItems.AllowUserToResizeRows = false;
         dgvItems.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        dgvItems.BackgroundColor = SystemColors.Window;
-        dgvItems.BorderStyle = BorderStyle.FixedSingle;
-        dgvItems.ColumnHeadersHeight = 30;
-        dgvItems.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        dgvItems.Location = new Point(14, 88);
+        dgvItems.BackgroundColor = SystemColors.AppWorkspace;
+        dgvItems.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        dgvItems.Location = new Point(12, 74);
         dgvItems.MultiSelect = false;
         dgvItems.Name = "dgvItems";
         dgvItems.ReadOnly = true;
         dgvItems.RowHeadersVisible = false;
-        dgvItems.RowTemplate.Height = 28;
         dgvItems.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        dgvItems.Size = new Size(640, 356);
-        dgvItems.TabIndex = 4;
+        dgvItems.Size = new Size(646, 382);
+        dgvItems.TabIndex = 7;
         dgvItems.CellClick += DgvItems_CellClick;
 
         lblItemCount.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
         lblItemCount.AutoSize = true;
-        lblItemCount.ForeColor = SystemColors.GrayText;
-        lblItemCount.Location = new Point(14, 454);
+        lblItemCount.Location = new Point(12, 466);
         lblItemCount.Name = "lblItemCount";
         lblItemCount.Size = new Size(46, 15);
-        lblItemCount.TabIndex = 5;
+        lblItemCount.TabIndex = 8;
         lblItemCount.Text = "0 items";
 
-        // Right Section: Item details
+        // Right: Item Details GroupBox
         grpDetails.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
         grpDetails.Controls.Add(btnMarkPaid);
         grpDetails.Controls.Add(btnMarkSold);
@@ -313,20 +303,19 @@ partial class Form1
         grpDetails.Controls.Add(txtItemCode);
         grpDetails.Controls.Add(lblItemCode);
         grpDetails.Controls.Add(lblDetailStatus);
-        grpDetails.Location = new Point(698, 128);
+        grpDetails.Location = new Point(694, 76);
         grpDetails.Name = "grpDetails";
-        grpDetails.Size = new Size(306, 480);
-        grpDetails.TabIndex = 3;
+        grpDetails.Size = new Size(304, 492);
+        grpDetails.TabIndex = 5;
         grpDetails.TabStop = false;
-        grpDetails.Text = "Item details";
+        grpDetails.Text = "Item Details";
 
         lblDetailStatus.AutoSize = true;
-        lblDetailStatus.ForeColor = SystemColors.GrayText;
         lblDetailStatus.Location = new Point(14, 24);
         lblDetailStatus.Name = "lblDetailStatus";
-        lblDetailStatus.Size = new Size(100, 15);
+        lblDetailStatus.Size = new Size(92, 15);
         lblDetailStatus.TabIndex = 0;
-        lblDetailStatus.Text = "New item";
+        lblDetailStatus.Text = "Status: New Item";
 
         lblItemCode.AutoSize = true;
         lblItemCode.Location = new Point(14, 48);
@@ -338,34 +327,34 @@ partial class Form1
         txtItemCode.Location = new Point(14, 66);
         txtItemCode.Name = "txtItemCode";
         txtItemCode.ReadOnly = true;
-        txtItemCode.Size = new Size(276, 23);
+        txtItemCode.Size = new Size(274, 23);
         txtItemCode.TabIndex = 2;
         txtItemCode.TabStop = false;
 
         lblItemName.AutoSize = true;
         lblItemName.Location = new Point(14, 96);
         lblItemName.Name = "lblItemName";
-        lblItemName.Size = new Size(64, 15);
+        lblItemName.Size = new Size(66, 15);
         lblItemName.TabIndex = 3;
-        lblItemName.Text = "Item name";
+        lblItemName.Text = "Item Name";
 
         txtItemName.Location = new Point(14, 114);
         txtItemName.MaxLength = 120;
         txtItemName.Name = "txtItemName";
-        txtItemName.Size = new Size(276, 23);
+        txtItemName.Size = new Size(274, 23);
         txtItemName.TabIndex = 4;
 
         lblSellerName.AutoSize = true;
         lblSellerName.Location = new Point(14, 144);
         lblSellerName.Name = "lblSellerName";
-        lblSellerName.Size = new Size(68, 15);
+        lblSellerName.Size = new Size(70, 15);
         lblSellerName.TabIndex = 5;
-        lblSellerName.Text = "Seller name";
+        lblSellerName.Text = "Seller Name";
 
         txtSellerName.Location = new Point(14, 162);
         txtSellerName.MaxLength = 100;
         txtSellerName.Name = "txtSellerName";
-        txtSellerName.Size = new Size(276, 23);
+        txtSellerName.Size = new Size(274, 23);
         txtSellerName.TabIndex = 6;
 
         lblCategory.AutoSize = true;
@@ -379,7 +368,7 @@ partial class Form1
         cmbCategory.FormattingEnabled = true;
         cmbCategory.Location = new Point(14, 210);
         cmbCategory.Name = "cmbCategory";
-        cmbCategory.Size = new Size(276, 23);
+        cmbCategory.Size = new Size(274, 23);
         cmbCategory.TabIndex = 8;
 
         lblPrice.AutoSize = true;
@@ -392,18 +381,18 @@ partial class Form1
         txtPrice.Location = new Point(14, 258);
         txtPrice.MaxLength = 14;
         txtPrice.Name = "txtPrice";
-        txtPrice.Size = new Size(134, 23);
+        txtPrice.Size = new Size(132, 23);
         txtPrice.TabIndex = 10;
         txtPrice.TextChanged += PriceOrRate_TextChanged;
 
         lblRate.AutoSize = true;
-        lblRate.Location = new Point(158, 240);
+        lblRate.Location = new Point(156, 240);
         lblRate.Name = "lblRate";
         lblRate.Size = new Size(51, 15);
         lblRate.TabIndex = 11;
         lblRate.Text = "Rate (%)";
 
-        txtRate.Location = new Point(158, 258);
+        txtRate.Location = new Point(156, 258);
         txtRate.MaxLength = 8;
         txtRate.Name = "txtRate";
         txtRate.Size = new Size(132, 23);
@@ -412,99 +401,98 @@ partial class Form1
         txtRate.TextChanged += PriceOrRate_TextChanged;
 
         lblCommissionTitle.AutoSize = true;
-        lblCommissionTitle.ForeColor = SystemColors.GrayText;
-        lblCommissionTitle.Location = new Point(14, 292);
+        lblCommissionTitle.Location = new Point(14, 294);
         lblCommissionTitle.Name = "lblCommissionTitle";
         lblCommissionTitle.Size = new Size(73, 15);
         lblCommissionTitle.TabIndex = 13;
         lblCommissionTitle.Text = "Commission";
 
         lblCommissionValue.AutoSize = true;
-        lblCommissionValue.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
-        lblCommissionValue.Location = new Point(14, 309);
+        lblCommissionValue.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+        lblCommissionValue.Location = new Point(14, 312);
         lblCommissionValue.Name = "lblCommissionValue";
-        lblCommissionValue.Size = new Size(46, 19);
+        lblCommissionValue.Size = new Size(40, 15);
         lblCommissionValue.TabIndex = 14;
         lblCommissionValue.Text = "₱0.00";
 
         lblPayoutTitle.AutoSize = true;
-        lblPayoutTitle.ForeColor = SystemColors.GrayText;
-        lblPayoutTitle.Location = new Point(158, 292);
+        lblPayoutTitle.Location = new Point(156, 294);
         lblPayoutTitle.Name = "lblPayoutTitle";
         lblPayoutTitle.Size = new Size(76, 15);
         lblPayoutTitle.TabIndex = 15;
-        lblPayoutTitle.Text = "Seller payout";
+        lblPayoutTitle.Text = "Seller Payout";
 
         lblPayoutValue.AutoSize = true;
-        lblPayoutValue.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
-        lblPayoutValue.Location = new Point(158, 309);
+        lblPayoutValue.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
+        lblPayoutValue.Location = new Point(156, 312);
         lblPayoutValue.Name = "lblPayoutValue";
-        lblPayoutValue.Size = new Size(46, 19);
+        lblPayoutValue.Size = new Size(40, 15);
         lblPayoutValue.TabIndex = 16;
         lblPayoutValue.Text = "₱0.00";
 
-        btnSave.Location = new Point(14, 340);
+        btnSave.Location = new Point(14, 344);
         btnSave.Name = "btnSave";
-        btnSave.Size = new Size(184, 32);
+        btnSave.Size = new Size(176, 32);
         btnSave.TabIndex = 17;
-        btnSave.Text = "Add item";
+        btnSave.Text = "Add Item";
         btnSave.UseVisualStyleBackColor = true;
         btnSave.Click += BtnSave_Click;
 
         btnDelete.Enabled = false;
-        btnDelete.Location = new Point(206, 340);
+        btnDelete.Location = new Point(198, 344);
         btnDelete.Name = "btnDelete";
-        btnDelete.Size = new Size(84, 32);
+        btnDelete.Size = new Size(90, 32);
         btnDelete.TabIndex = 18;
         btnDelete.Text = "Delete";
         btnDelete.UseVisualStyleBackColor = true;
         btnDelete.Click += BtnDelete_Click;
 
         lblPaymentMethod.AutoSize = true;
-        lblPaymentMethod.Location = new Point(14, 384);
+        lblPaymentMethod.Location = new Point(14, 388);
         lblPaymentMethod.Name = "lblPaymentMethod";
         lblPaymentMethod.Size = new Size(92, 15);
         lblPaymentMethod.TabIndex = 19;
-        lblPaymentMethod.Text = "Payout method";
+        lblPaymentMethod.Text = "Payout Method";
 
         cmbPaymentMethod.DropDownStyle = ComboBoxStyle.DropDownList;
         cmbPaymentMethod.FormattingEnabled = true;
-        cmbPaymentMethod.Location = new Point(14, 402);
+        cmbPaymentMethod.Location = new Point(14, 406);
         cmbPaymentMethod.Name = "cmbPaymentMethod";
-        cmbPaymentMethod.Size = new Size(276, 23);
+        cmbPaymentMethod.Size = new Size(274, 23);
         cmbPaymentMethod.TabIndex = 20;
 
         btnMarkSold.Enabled = false;
-        btnMarkSold.Location = new Point(14, 434);
+        btnMarkSold.Location = new Point(14, 440);
         btnMarkSold.Name = "btnMarkSold";
-        btnMarkSold.Size = new Size(134, 32);
+        btnMarkSold.Size = new Size(132, 34);
         btnMarkSold.TabIndex = 21;
-        btnMarkSold.Text = "Mark as sold";
+        btnMarkSold.Text = "Mark as Sold";
         btnMarkSold.UseVisualStyleBackColor = true;
         btnMarkSold.Click += BtnMarkSold_Click;
 
         btnMarkPaid.Enabled = false;
-        btnMarkPaid.Location = new Point(156, 434);
+        btnMarkPaid.Location = new Point(156, 440);
         btnMarkPaid.Name = "btnMarkPaid";
-        btnMarkPaid.Size = new Size(134, 32);
+        btnMarkPaid.Size = new Size(132, 34);
         btnMarkPaid.TabIndex = 22;
-        btnMarkPaid.Text = "Mark as paid";
+        btnMarkPaid.Text = "Mark as Paid";
         btnMarkPaid.UseVisualStyleBackColor = true;
         btnMarkPaid.Click += BtnMarkPaid_Click;
 
         // Form1
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(1020, 624);
+        ClientSize = new Size(1010, 580);
         Controls.Add(grpDetails);
         Controls.Add(grpInventory);
-        Controls.Add(tblStats);
-        Controls.Add(lblTitle);
-        MinimumSize = new Size(960, 600);
+        Controls.Add(grpStatOwed);
+        Controls.Add(grpStatCommission);
+        Controls.Add(grpStatSales);
+        Controls.Add(grpStatAvailable);
+        MinimumSize = new Size(960, 560);
         Name = "Form1";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Consignment Store System";
-        tblStats.ResumeLayout(false);
         grpStatAvailable.ResumeLayout(false);
         grpStatAvailable.PerformLayout();
         grpStatSales.ResumeLayout(false);
@@ -519,7 +507,6 @@ partial class Form1
         grpDetails.ResumeLayout(false);
         grpDetails.PerformLayout();
         ResumeLayout(false);
-        PerformLayout();
     }
 
     #endregion
