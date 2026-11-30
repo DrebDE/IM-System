@@ -3,28 +3,28 @@ namespace ConsignmentStore.WinForms.Views;
 partial class DashboardView
 {
     private System.ComponentModel.IContainer components = null;
-    private GroupBox grpSummary = null!;
-    private Label lblAvailableTitle = null!;
-    private Label lblAvailableValue = null!;
-    private Label lblSoldTodayTitle = null!;
-    private Label lblSoldTodayValue = null!;
-    private Label lblSoldTodaySub = null!;
-    private Label lblGrossTodayTitle = null!;
-    private Label lblGrossTodayValue = null!;
-    private Label lblOwedTitle = null!;
-    private Label lblOwedValue = null!;
-    private Label lblOwedSub = null!;
-    private Panel pnlQuickActions = null!;
-    private Label lblQuickNav = null!;
-    private Button btnGoSellers = null!;
-    private Button btnGoInventory = null!;
-    private Button btnGoSales = null!;
-    private Button btnGoPayouts = null!;
-    private Button btnGoReports = null!;
-    private Button btnRefresh = null!;
-    private GroupBox grpRecentSales = null!;
-    private Label lblNoRecentSales = null!;
-    private DataGridView gridRecentSales = null!;
+    private GroupBox grpSummary;
+    private Label lblAvailableTitle;
+    private Label lblAvailableValue;
+    private Label lblSoldTodayTitle;
+    private Label lblSoldTodayValue;
+    private Label lblSoldTodaySub;
+    private Label lblGrossTodayTitle;
+    private Label lblGrossTodayValue;
+    private Label lblOwedTitle;
+    private Label lblOwedValue;
+    private Label lblOwedSub;
+    private Panel pnlQuickActions;
+    private Label lblQuickNav;
+    private Button btnGoSellers;
+    private Button btnGoInventory;
+    private Button btnGoSales;
+    private Button btnGoPayouts;
+    private Button btnGoReports;
+    private Button btnRefresh;
+    private GroupBox grpRecentSales;
+    private Label lblNoRecentSales;
+    private DataGridView gridRecentSales;
 
     protected override void Dispose(bool disposing)
     {

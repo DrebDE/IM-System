@@ -3,26 +3,26 @@ namespace ConsignmentStore.WinForms.Views;
 partial class InventoryView
 {
     private System.ComponentModel.IContainer components = null;
-    private Panel pnlFilters = null!;
-    private Label lblSearch = null!;
-    private TextBox txtSearch = null!;
-    private Label lblSellerFilter = null!;
-    private ComboBox cmbSellerFilter = null!;
-    private Label lblCategoryFilter = null!;
-    private ComboBox cmbCategoryFilter = null!;
-    private Label lblStatusFilter = null!;
-    private ComboBox cmbStatusFilter = null!;
-    private Button btnApplyFilters = null!;
-    private Button btnClearFilters = null!;
-    private Panel pnlActions = null!;
-    private Button btnAddItem = null!;
-    private Button btnEditItem = null!;
-    private Button btnWithdrawItem = null!;
-    private Button btnSellItem = null!;
-    private Label lblItemSummary = null!;
-    private Panel pnlGridHost = null!;
-    private Label lblNoItems = null!;
-    private DataGridView gridItems = null!;
+    private Panel pnlFilters;
+    private Label lblSearch;
+    private TextBox txtSearch;
+    private Label lblSellerFilter;
+    private ComboBox cmbSellerFilter;
+    private Label lblCategoryFilter;
+    private ComboBox cmbCategoryFilter;
+    private Label lblStatusFilter;
+    private ComboBox cmbStatusFilter;
+    private Button btnApplyFilters;
+    private Button btnClearFilters;
+    private Panel pnlActions;
+    private Button btnAddItem;
+    private Button btnEditItem;
+    private Button btnWithdrawItem;
+    private Button btnSellItem;
+    private Label lblItemSummary;
+    private Panel pnlGridHost;
+    private Label lblNoItems;
+    private DataGridView gridItems;
 
     protected override void Dispose(bool disposing)
     {

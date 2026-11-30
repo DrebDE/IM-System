@@ -3,29 +3,29 @@ namespace ConsignmentStore.WinForms.Views;
 partial class PayoutsView
 {
     private System.ComponentModel.IContainer components = null;
-    private SplitContainer splitMain = null!;
-    private SplitContainer splitTop = null!;
-    private GroupBox grpSellersOwed = null!;
-    private Label lblNoSellersOwed = null!;
-    private DataGridView gridSellersOwed = null!;
-    private GroupBox grpPayoutPreview = null!;
-    private Panel pnlPreviewHeader = null!;
-    private Label lblSelectedSeller = null!;
-    private Label lblPreviewTotal = null!;
-    private Panel pnlUnpaidSalesHost = null!;
-    private Label lblNoUnpaidSales = null!;
-    private DataGridView gridUnpaidSales = null!;
-    private Panel pnlPayoutForm = null!;
-    private Label lblOutsideNote = null!;
-    private Label lblPaymentMethod = null!;
-    private ComboBox cmbPaymentMethod = null!;
-    private Label lblReference = null!;
-    private TextBox txtReference = null!;
-    private Button btnRefreshPreview = null!;
-    private Button btnRecordPayout = null!;
-    private GroupBox grpPayoutHistory = null!;
-    private Label lblNoPayoutHistory = null!;
-    private DataGridView gridPayoutHistory = null!;
+    private SplitContainer splitMain;
+    private SplitContainer splitTop;
+    private GroupBox grpSellersOwed;
+    private Label lblNoSellersOwed;
+    private DataGridView gridSellersOwed;
+    private GroupBox grpPayoutPreview;
+    private Panel pnlPreviewHeader;
+    private Label lblSelectedSeller;
+    private Label lblPreviewTotal;
+    private Panel pnlUnpaidSalesHost;
+    private Label lblNoUnpaidSales;
+    private DataGridView gridUnpaidSales;
+    private Panel pnlPayoutForm;
+    private Label lblOutsideNote;
+    private Label lblPaymentMethod;
+    private ComboBox cmbPaymentMethod;
+    private Label lblReference;
+    private TextBox txtReference;
+    private Button btnRefreshPreview;
+    private Button btnRecordPayout;
+    private GroupBox grpPayoutHistory;
+    private Label lblNoPayoutHistory;
+    private DataGridView gridPayoutHistory;
 
     protected override void Dispose(bool disposing)
     {

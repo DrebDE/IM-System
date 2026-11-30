@@ -3,18 +3,18 @@ namespace ConsignmentStore.WinForms.Forms;
 partial class SellerEditDialog
 {
     private System.ComponentModel.IContainer components = null;
-    private Label lblFullName = null!;
-    private TextBox txtFullName = null!;
-    private Label lblPhone = null!;
-    private TextBox txtPhone = null!;
-    private Label lblEmail = null!;
-    private TextBox txtEmail = null!;
-    private Label lblCommission = null!;
-    private TextBox txtCommission = null!;
-    private Label lblPercentHint = null!;
-    private Label lblRateNote = null!;
-    private Button btnSave = null!;
-    private Button btnCancel = null!;
+    private Label lblFullName;
+    private TextBox txtFullName;
+    private Label lblPhone;
+    private TextBox txtPhone;
+    private Label lblEmail;
+    private TextBox txtEmail;
+    private Label lblCommission;
+    private TextBox txtCommission;
+    private Label lblPercentHint;
+    private Label lblRateNote;
+    private Button btnSave;
+    private Button btnCancel;
 
     protected override void Dispose(bool disposing)
     {

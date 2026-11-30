@@ -3,26 +3,26 @@ namespace ConsignmentStore.WinForms.Forms;
 partial class ItemEditDialog
 {
     private System.ComponentModel.IContainer components = null;
-    private Label lblItemCode = null!;
-    private TextBox txtItemCode = null!;
-    private Label lblSeller = null!;
-    private ComboBox cmbSeller = null!;
-    private TextBox txtSellerReadOnly = null!;
-    private Label lblName = null!;
-    private TextBox txtName = null!;
-    private Label lblCategory = null!;
-    private ComboBox cmbCategory = null!;
-    private Label lblCondition = null!;
-    private ComboBox cmbCondition = null!;
-    private Label lblAskingPrice = null!;
-    private TextBox txtAskingPrice = null!;
-    private Label lblPriceHint = null!;
-    private Label lblCommission = null!;
-    private TextBox txtCommission = null!;
-    private Label lblCommissionHint = null!;
-    private Label lblSellerNote = null!;
-    private Button btnSave = null!;
-    private Button btnCancel = null!;
+    private Label lblItemCode;
+    private TextBox txtItemCode;
+    private Label lblSeller;
+    private ComboBox cmbSeller;
+    private TextBox txtSellerReadOnly;
+    private Label lblName;
+    private TextBox txtName;
+    private Label lblCategory;
+    private ComboBox cmbCategory;
+    private Label lblCondition;
+    private ComboBox cmbCondition;
+    private Label lblAskingPrice;
+    private TextBox txtAskingPrice;
+    private Label lblPriceHint;
+    private Label lblCommission;
+    private TextBox txtCommission;
+    private Label lblCommissionHint;
+    private Label lblSellerNote;
+    private Button btnSave;
+    private Button btnCancel;
 
     protected override void Dispose(bool disposing)
     {

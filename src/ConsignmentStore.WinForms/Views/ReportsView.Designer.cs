@@ -3,59 +3,59 @@ namespace ConsignmentStore.WinForms.Views;
 partial class ReportsView
 {
     private System.ComponentModel.IContainer components = null;
-    private TabControl tabReports = null!;
+    private TabControl tabReports;
 
     // Tab 1: Sales Summary
-    private TabPage tabSalesSummary = null!;
-    private Panel pnlSalesControls = null!;
-    private Label lblSalesFrom = null!;
-    private DateTimePicker dtpSalesFrom = null!;
-    private Label lblSalesTo = null!;
-    private DateTimePicker dtpSalesTo = null!;
-    private Button btnRunSalesReport = null!;
-    private Button btnSalesToday = null!;
-    private Button btnSales7Days = null!;
-    private Button btnSalesThisMonth = null!;
-    private Button btnSales30Days = null!;
-    private Panel pnlSalesTotals = null!;
-    private Label lblSalesTotalsText = null!;
-    private Panel pnlSalesGridHost = null!;
-    private Label lblNoSalesReport = null!;
-    private DataGridView gridSalesReport = null!;
+    private TabPage tabSalesSummary;
+    private Panel pnlSalesControls;
+    private Label lblSalesFrom;
+    private DateTimePicker dtpSalesFrom;
+    private Label lblSalesTo;
+    private DateTimePicker dtpSalesTo;
+    private Button btnRunSalesReport;
+    private Button btnSalesToday;
+    private Button btnSales7Days;
+    private Button btnSalesThisMonth;
+    private Button btnSales30Days;
+    private Panel pnlSalesTotals;
+    private Label lblSalesTotalsText;
+    private Panel pnlSalesGridHost;
+    private Label lblNoSalesReport;
+    private DataGridView gridSalesReport;
 
     // Tab 2: Outstanding Balances
-    private TabPage tabBalances = null!;
-    private Panel pnlBalancesHeader = null!;
-    private Label lblBalancesTotals = null!;
-    private CheckBox chkFilterUnpaidBySeller = null!;
-    private Button btnRefreshBalances = null!;
-    private SplitContainer splitBalances = null!;
-    private GroupBox grpBalancesBySeller = null!;
-    private Label lblNoBalancesSellers = null!;
-    private DataGridView gridBalancesSellers = null!;
-    private GroupBox grpBalancesBySale = null!;
-    private Label lblNoBalancesSales = null!;
-    private DataGridView gridBalancesSales = null!;
+    private TabPage tabBalances;
+    private Panel pnlBalancesHeader;
+    private Label lblBalancesTotals;
+    private CheckBox chkFilterUnpaidBySeller;
+    private Button btnRefreshBalances;
+    private SplitContainer splitBalances;
+    private GroupBox grpBalancesBySeller;
+    private Label lblNoBalancesSellers;
+    private DataGridView gridBalancesSellers;
+    private GroupBox grpBalancesBySale;
+    private Label lblNoBalancesSales;
+    private DataGridView gridBalancesSales;
 
     // Tab 3: Payout History
-    private TabPage tabPayoutHistory = null!;
-    private Panel pnlPayoutControls = null!;
-    private Label lblPayoutFrom = null!;
-    private DateTimePicker dtpPayoutFrom = null!;
-    private Label lblPayoutTo = null!;
-    private DateTimePicker dtpPayoutTo = null!;
-    private Label lblPayoutSeller = null!;
-    private ComboBox cmbPayoutSeller = null!;
-    private Button btnRunPayoutReport = null!;
-    private Panel pnlPayoutTotals = null!;
-    private Label lblPayoutTotalsText = null!;
-    private SplitContainer splitPayoutReport = null!;
-    private GroupBox grpPayoutReportList = null!;
-    private Label lblNoPayoutReport = null!;
-    private DataGridView gridPayoutReport = null!;
-    private GroupBox grpPayoutIncludedSales = null!;
-    private Label lblNoPayoutIncluded = null!;
-    private DataGridView gridPayoutIncludedSales = null!;
+    private TabPage tabPayoutHistory;
+    private Panel pnlPayoutControls;
+    private Label lblPayoutFrom;
+    private DateTimePicker dtpPayoutFrom;
+    private Label lblPayoutTo;
+    private DateTimePicker dtpPayoutTo;
+    private Label lblPayoutSeller;
+    private ComboBox cmbPayoutSeller;
+    private Button btnRunPayoutReport;
+    private Panel pnlPayoutTotals;
+    private Label lblPayoutTotalsText;
+    private SplitContainer splitPayoutReport;
+    private GroupBox grpPayoutReportList;
+    private Label lblNoPayoutReport;
+    private DataGridView gridPayoutReport;
+    private GroupBox grpPayoutIncludedSales;
+    private Label lblNoPayoutIncluded;
+    private DataGridView gridPayoutIncludedSales;
 
     protected override void Dispose(bool disposing)
     {

@@ -3,32 +3,32 @@ namespace ConsignmentStore.WinForms.Views;
 partial class SellersView
 {
     private System.ComponentModel.IContainer components = null;
-    private Panel pnlToolbar = null!;
-    private Label lblSearch = null!;
-    private TextBox txtSearch = null!;
-    private CheckBox chkIncludeInactive = null!;
-    private Button btnSearch = null!;
-    private Button btnClear = null!;
-    private Button btnAddSeller = null!;
-    private Button btnEditSeller = null!;
-    private Button btnToggleActive = null!;
-    private SplitContainer splitSellers = null!;
-    private Label lblNoSellers = null!;
-    private DataGridView gridSellers = null!;
-    private Panel pnlSellerHeader = null!;
-    private Label lblSelectedSellerName = null!;
-    private Label lblSelectedSellerMeta = null!;
-    private Label lblSelectedBalance = null!;
-    private TabControl tabSellerDetails = null!;
-    private TabPage tabInventory = null!;
-    private Label lblNoSellerItems = null!;
-    private DataGridView gridSellerInventory = null!;
-    private TabPage tabSales = null!;
-    private Label lblNoSellerSales = null!;
-    private DataGridView gridSellerSales = null!;
-    private TabPage tabPayouts = null!;
-    private Label lblNoSellerPayouts = null!;
-    private DataGridView gridSellerPayouts = null!;
+    private Panel pnlToolbar;
+    private Label lblSearch;
+    private TextBox txtSearch;
+    private CheckBox chkIncludeInactive;
+    private Button btnSearch;
+    private Button btnClear;
+    private Button btnAddSeller;
+    private Button btnEditSeller;
+    private Button btnToggleActive;
+    private SplitContainer splitSellers;
+    private Label lblNoSellers;
+    private DataGridView gridSellers;
+    private Panel pnlSellerHeader;
+    private Label lblSelectedSellerName;
+    private Label lblSelectedSellerMeta;
+    private Label lblSelectedBalance;
+    private TabControl tabSellerDetails;
+    private TabPage tabInventory;
+    private Label lblNoSellerItems;
+    private DataGridView gridSellerInventory;
+    private TabPage tabSales;
+    private Label lblNoSellerSales;
+    private DataGridView gridSellerSales;
+    private TabPage tabPayouts;
+    private Label lblNoSellerPayouts;
+    private DataGridView gridSellerPayouts;
 
     protected override void Dispose(bool disposing)
     {

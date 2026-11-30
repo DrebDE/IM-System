@@ -3,20 +3,20 @@ namespace ConsignmentStore.WinForms.Forms;
 partial class AboutDialog
 {
     private System.ComponentModel.IContainer components = null;
-    private Label lblTitle = null!;
-    private Label lblVersion = null!;
-    private Label lblDescription = null!;
-    private GroupBox grpDatabase = null!;
-    private Label lblModeCaption = null!;
-    private Label lblModeValue = null!;
-    private Label lblActivePathCaption = null!;
-    private TextBox txtActivePath = null!;
-    private Label lblDefaultPathCaption = null!;
-    private TextBox txtDefaultPath = null!;
-    private Button btnCopyPath = null!;
-    private Button btnOpenFolder = null!;
-    private Label lblCopyStatus = null!;
-    private Button btnClose = null!;
+    private Label lblTitle;
+    private Label lblVersion;
+    private Label lblDescription;
+    private GroupBox grpDatabase;
+    private Label lblModeCaption;
+    private Label lblModeValue;
+    private Label lblActivePathCaption;
+    private TextBox txtActivePath;
+    private Label lblDefaultPathCaption;
+    private TextBox txtDefaultPath;
+    private Button btnCopyPath;
+    private Button btnOpenFolder;
+    private Label lblCopyStatus;
+    private Button btnClose;
 
     protected override void Dispose(bool disposing)
     {
