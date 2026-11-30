@@ -273,12 +273,12 @@ public class DatabaseHelper
         cmd.Transaction = tx;
         cmd.CommandText =
             "INSERT INTO ConsignmentItems (ItemCode, SellerName, ItemName, Category, Price, CommissionRate, StoreCommission, SellerPayout, Status, SoldAt, PaidAt, PaymentMethod, CreatedAt) VALUES " +
-            "('CS-101', 'Maria Santos', 'Coach Leather Bag', 'Bags & Wallets', 3500.00, 20.00, 700.00, 2800.00, 'Paid', $y, $y, 'E-Wallet', $y), " +
-            "('CS-102', 'Juan Dela Cruz', 'Nike Dunk Low', 'Sneakers & Shoes', 4200.00, 15.00, 630.00, 3570.00, 'Paid', $y, $now, 'Bank Transfer', $y), " +
-            "('CS-103', 'Ana Reyes', 'Casio Vintage Watch', 'Watches & Jewelry', 1250.00, 10.00, 125.00, 1125.00, 'Unpaid', $now, NULL, NULL, $y), " +
-            "('CS-104', 'Maria Santos', 'Levis Denim Jacket', 'Clothes & Streetwear', 850.00, 20.00, 170.00, 680.00, 'Unpaid', $now, NULL, NULL, $now), " +
-            "('CS-105', 'Carlo Mendoza', 'Sony Digicam', 'Gadgets & Tech', 2800.00, 20.00, 560.00, 2240.00, 'Available', NULL, NULL, NULL, $now), " +
-            "('CS-106', 'Liza Bautista', 'Pop Mart Figurine', 'Collectibles & Toys', 650.00, 15.00, 97.50, 552.50, 'Available', NULL, NULL, NULL, $now);";
+            "('CS-101', 'Maria Santos', 'Coach Leather Bag', 'Accessories', 3500.00, 20.00, 700.00, 2800.00, 'Paid', $y, $y, 'E-Wallet', $y), " +
+            "('CS-102', 'Juan Dela Cruz', 'Nike Dunk Low', 'Shoes', 4200.00, 15.00, 630.00, 3570.00, 'Paid', $y, $now, 'Bank Transfer', $y), " +
+            "('CS-103', 'Ana Reyes', 'Wooden Side Table', 'Furniture', 2200.00, 15.00, 330.00, 1870.00, 'Unpaid', $now, NULL, NULL, $y), " +
+            "('CS-104', 'Maria Santos', 'Levis Denim Jacket', 'Clothes', 850.00, 20.00, 170.00, 680.00, 'Unpaid', $now, NULL, NULL, $now), " +
+            "('CS-105', 'Carlo Mendoza', 'Sony Digicam', 'Gadgets', 2800.00, 20.00, 560.00, 2240.00, 'Available', NULL, NULL, NULL, $now), " +
+            "('CS-106', 'Liza Bautista', 'Electric Stand Fan', 'Appliances', 1200.00, 15.00, 180.00, 1020.00, 'Available', NULL, NULL, NULL, $now);";
 
         cmd.Parameters.AddWithValue("$y", yesterday);
         cmd.Parameters.AddWithValue("$now", now);
