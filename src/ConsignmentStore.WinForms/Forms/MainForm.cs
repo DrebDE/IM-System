@@ -4,12 +4,9 @@ using ConsignmentStore.WinForms.Views;
 
 namespace ConsignmentStore.WinForms.Forms;
 
-/// <summary>Main application window hosting consistent navigation and all six functional screens.</summary>
+/// <summary>Basic Windows Forms main window with standard navigation and six screens.</summary>
 public partial class MainForm : Form
 {
-    private static readonly Color SidebarDefaultColor = Color.FromArgb(30, 41, 59);
-    private static readonly Color SidebarActiveColor = Color.FromArgb(37, 99, 235);
-
     private readonly AppServices? _services;
     private readonly bool _isCustomDatabase;
     private readonly Dictionary<string, UserControl> _views = new(StringComparer.Ordinal);
@@ -38,15 +35,12 @@ public partial class MainForm : Form
         if (isCustomDatabase)
         {
             Text = $"Consignment Store Sales and Payout System - [{Path.GetFileName(services.Database.DatabasePath)}]";
-            lblDbBadge.Visible = true;
-            lblDbBadge.Text = $"Custom / Demo DB: {Path.GetFileName(services.Database.DatabasePath)}";
-            PositionDbBadge();
+            lblDbNotice.Text = $"Custom DB: {Path.GetFileName(services.Database.DatabasePath)}";
+            lblDbNotice.Visible = true;
         }
 
         lblStatusDb.Text = $"Database: {Path.GetFileName(services.Database.DatabasePath)}"
             + (isCustomDatabase ? " (Custom)" : " (Local AppData)");
-
-        pnlHeader.Resize += (_, _) => PositionDbBadge();
 
         InitializeViews();
         NavigateTo(ViewKeys.Dashboard);
@@ -68,7 +62,6 @@ public partial class MainForm : Form
         }
 
         _currentViewKey = viewKey;
-        lblScreenTitle.Text = viewKey;
 
         foreach (var (key, control) in _views)
         {
@@ -80,8 +73,7 @@ public partial class MainForm : Form
         foreach (var (key, button) in _navButtons)
         {
             bool active = key == viewKey;
-            button.BackColor = active ? SidebarActiveColor : SidebarDefaultColor;
-            button.Font = new Font("Segoe UI", 10F, active ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Point);
+            button.Font = new Font(Font, active ? FontStyle.Bold : FontStyle.Regular);
         }
 
         if (view is IAppView appView)
@@ -156,16 +148,6 @@ public partial class MainForm : Form
     private void SetStatus(string message)
     {
         lblStatusMessage.Text = message;
-    }
-
-    private void PositionDbBadge()
-    {
-        if (!lblDbBadge.Visible)
-        {
-            return;
-        }
-
-        lblDbBadge.Left = Math.Max(lblScreenTitle.Right + 16, pnlHeader.ClientSize.Width - lblDbBadge.Width - 16);
     }
 
     private void NavDashboard_Click(object? sender, EventArgs e) => NavigateTo(ViewKeys.Dashboard);

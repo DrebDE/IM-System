@@ -86,8 +86,6 @@ partial class SellersView
         SuspendLayout();
 
         // pnlToolbar
-        pnlToolbar.BackColor = Color.White;
-        pnlToolbar.BorderStyle = BorderStyle.FixedSingle;
         pnlToolbar.Controls.Add(btnToggleActive);
         pnlToolbar.Controls.Add(btnEditSeller);
         pnlToolbar.Controls.Add(btnAddSeller);
@@ -99,7 +97,7 @@ partial class SellersView
         pnlToolbar.Dock = DockStyle.Top;
         pnlToolbar.Location = new Point(0, 0);
         pnlToolbar.Name = "pnlToolbar";
-        pnlToolbar.Size = new Size(1000, 54);
+        pnlToolbar.Size = new Size(1000, 44);
         pnlToolbar.TabIndex = 0;
 
         // lblSearch
@@ -206,7 +204,7 @@ partial class SellersView
         gridSellers.CellDoubleClick += GridSellers_CellDoubleClick;
 
         // lblNoSellers
-        lblNoSellers.BackColor = Color.White;
+        lblNoSellers.BackColor = SystemColors.Window;
         lblNoSellers.Dock = DockStyle.Fill;
         lblNoSellers.ForeColor = SystemColors.GrayText;
         lblNoSellers.Location = new Point(0, 8);
@@ -222,30 +220,28 @@ partial class SellersView
         splitSellers.Panel2.Controls.Add(pnlSellerHeader);
 
         // pnlSellerHeader
-        pnlSellerHeader.BackColor = Color.White;
-        pnlSellerHeader.BorderStyle = BorderStyle.FixedSingle;
         pnlSellerHeader.Controls.Add(lblSelectedBalance);
         pnlSellerHeader.Controls.Add(lblSelectedSellerMeta);
         pnlSellerHeader.Controls.Add(lblSelectedSellerName);
         pnlSellerHeader.Dock = DockStyle.Top;
         pnlSellerHeader.Location = new Point(0, 0);
         pnlSellerHeader.Name = "pnlSellerHeader";
-        pnlSellerHeader.Size = new Size(1000, 56);
+        pnlSellerHeader.Size = new Size(1000, 52);
         pnlSellerHeader.TabIndex = 0;
 
         // lblSelectedSellerName
         lblSelectedSellerName.AutoSize = true;
-        lblSelectedSellerName.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Point);
-        lblSelectedSellerName.Location = new Point(12, 8);
+        lblSelectedSellerName.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
+        lblSelectedSellerName.Location = new Point(4, 6);
         lblSelectedSellerName.Name = "lblSelectedSellerName";
-        lblSelectedSellerName.Size = new Size(165, 20);
+        lblSelectedSellerName.Size = new Size(165, 19);
         lblSelectedSellerName.TabIndex = 0;
         lblSelectedSellerName.Text = "Select a seller above";
 
         // lblSelectedSellerMeta
         lblSelectedSellerMeta.AutoSize = true;
         lblSelectedSellerMeta.ForeColor = SystemColors.GrayText;
-        lblSelectedSellerMeta.Location = new Point(13, 31);
+        lblSelectedSellerMeta.Location = new Point(4, 28);
         lblSelectedSellerMeta.Name = "lblSelectedSellerMeta";
         lblSelectedSellerMeta.Size = new Size(275, 15);
         lblSelectedSellerMeta.TabIndex = 1;
@@ -254,11 +250,10 @@ partial class SellersView
         // lblSelectedBalance
         lblSelectedBalance.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblSelectedBalance.AutoSize = true;
-        lblSelectedBalance.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point);
-        lblSelectedBalance.ForeColor = Color.FromArgb(180, 83, 9);
-        lblSelectedBalance.Location = new Point(775, 16);
+        lblSelectedBalance.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
+        lblSelectedBalance.Location = new Point(795, 16);
         lblSelectedBalance.Name = "lblSelectedBalance";
-        lblSelectedBalance.Size = new Size(205, 21);
+        lblSelectedBalance.Size = new Size(185, 19);
         lblSelectedBalance.TabIndex = 2;
         lblSelectedBalance.Text = "Unpaid Balance: $0.00";
         lblSelectedBalance.TextAlign = ContentAlignment.MiddleRight;
@@ -294,7 +289,7 @@ partial class SellersView
         gridSellerInventory.TabIndex = 0;
 
         // lblNoSellerItems
-        lblNoSellerItems.BackColor = Color.White;
+        lblNoSellerItems.BackColor = SystemColors.Window;
         lblNoSellerItems.Dock = DockStyle.Fill;
         lblNoSellerItems.ForeColor = SystemColors.GrayText;
         lblNoSellerItems.Location = new Point(4, 4);
@@ -325,7 +320,7 @@ partial class SellersView
         gridSellerSales.TabIndex = 0;
 
         // lblNoSellerSales
-        lblNoSellerSales.BackColor = Color.White;
+        lblNoSellerSales.BackColor = SystemColors.Window;
         lblNoSellerSales.Dock = DockStyle.Fill;
         lblNoSellerSales.ForeColor = SystemColors.GrayText;
         lblNoSellerSales.Location = new Point(4, 4);
@@ -356,7 +351,7 @@ partial class SellersView
         gridSellerPayouts.TabIndex = 0;
 
         // lblNoSellerPayouts
-        lblNoSellerPayouts.BackColor = Color.White;
+        lblNoSellerPayouts.BackColor = SystemColors.Window;
         lblNoSellerPayouts.Dock = DockStyle.Fill;
         lblNoSellerPayouts.ForeColor = SystemColors.GrayText;
         lblNoSellerPayouts.Location = new Point(4, 4);
@@ -370,7 +365,6 @@ partial class SellersView
         // SellersView
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Color.FromArgb(248, 250, 252);
         Controls.Add(splitSellers);
         Controls.Add(pnlToolbar);
         Name = "SellersView";

@@ -133,7 +133,7 @@ partial class PayoutsView
         gridSellersOwed.SelectionChanged += GridSellersOwed_SelectionChanged;
 
         // lblNoSellersOwed
-        lblNoSellersOwed.BackColor = Color.White;
+        lblNoSellersOwed.BackColor = SystemColors.Window;
         lblNoSellersOwed.Dock = DockStyle.Fill;
         lblNoSellersOwed.ForeColor = SystemColors.GrayText;
         lblNoSellersOwed.Location = new Point(8, 24);
@@ -148,7 +148,6 @@ partial class PayoutsView
         splitTop.Panel2.Controls.Add(grpPayoutPreview);
 
         // grpPayoutPreview
-        grpPayoutPreview.BackColor = Color.White;
         grpPayoutPreview.Controls.Add(pnlUnpaidSalesHost);
         grpPayoutPreview.Controls.Add(pnlPayoutForm);
         grpPayoutPreview.Controls.Add(pnlPreviewHeader);
@@ -170,21 +169,20 @@ partial class PayoutsView
 
         // lblSelectedSeller
         lblSelectedSeller.AutoSize = true;
-        lblSelectedSeller.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
+        lblSelectedSeller.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
         lblSelectedSeller.Location = new Point(4, 8);
         lblSelectedSeller.Name = "lblSelectedSeller";
-        lblSelectedSeller.Size = new Size(134, 19);
+        lblSelectedSeller.Size = new Size(124, 17);
         lblSelectedSeller.TabIndex = 0;
         lblSelectedSeller.Text = "No seller selected";
 
         // lblPreviewTotal
         lblPreviewTotal.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblPreviewTotal.AutoSize = true;
-        lblPreviewTotal.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Point);
-        lblPreviewTotal.ForeColor = Color.FromArgb(22, 101, 52);
-        lblPreviewTotal.Location = new Point(430, 6);
+        lblPreviewTotal.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
+        lblPreviewTotal.Location = new Point(440, 7);
         lblPreviewTotal.Name = "lblPreviewTotal";
-        lblPreviewTotal.Size = new Size(150, 20);
+        lblPreviewTotal.Size = new Size(140, 19);
         lblPreviewTotal.TabIndex = 1;
         lblPreviewTotal.Text = "Payout Total: $0.00";
         lblPreviewTotal.TextAlign = ContentAlignment.MiddleRight;
@@ -207,7 +205,7 @@ partial class PayoutsView
         gridUnpaidSales.TabIndex = 0;
 
         // lblNoUnpaidSales
-        lblNoUnpaidSales.BackColor = Color.White;
+        lblNoUnpaidSales.BackColor = SystemColors.Window;
         lblNoUnpaidSales.Dock = DockStyle.Fill;
         lblNoUnpaidSales.ForeColor = SystemColors.GrayText;
         lblNoUnpaidSales.Location = new Point(0, 0);
@@ -277,16 +275,12 @@ partial class PayoutsView
 
         // btnRecordPayout
         btnRecordPayout.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnRecordPayout.BackColor = Color.FromArgb(22, 101, 52);
-        btnRecordPayout.FlatStyle = FlatStyle.Flat;
-        btnRecordPayout.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-        btnRecordPayout.ForeColor = Color.White;
         btnRecordPayout.Location = new Point(416, 76);
         btnRecordPayout.Name = "btnRecordPayout";
-        btnRecordPayout.Size = new Size(166, 34);
+        btnRecordPayout.Size = new Size(166, 32);
         btnRecordPayout.TabIndex = 6;
         btnRecordPayout.Text = "Record Payout...";
-        btnRecordPayout.UseVisualStyleBackColor = false;
+        btnRecordPayout.UseVisualStyleBackColor = true;
         btnRecordPayout.Click += BtnRecordPayout_Click;
 
         // splitMain.Panel2
@@ -313,7 +307,7 @@ partial class PayoutsView
         gridPayoutHistory.TabIndex = 0;
 
         // lblNoPayoutHistory
-        lblNoPayoutHistory.BackColor = Color.White;
+        lblNoPayoutHistory.BackColor = SystemColors.Window;
         lblNoPayoutHistory.Dock = DockStyle.Fill;
         lblNoPayoutHistory.ForeColor = SystemColors.GrayText;
         lblNoPayoutHistory.Location = new Point(8, 24);
@@ -327,7 +321,6 @@ partial class PayoutsView
         // PayoutsView
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Color.FromArgb(248, 250, 252);
         Controls.Add(splitMain);
         Name = "PayoutsView";
         Size = new Size(1000, 630);

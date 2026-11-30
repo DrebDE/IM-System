@@ -157,7 +157,6 @@ partial class AboutDialog
 
         // lblCopyStatus
         lblCopyStatus.AutoSize = true;
-        lblCopyStatus.ForeColor = Color.FromArgb(22, 101, 52);
         lblCopyStatus.Location = new Point(268, 163);
         lblCopyStatus.Name = "lblCopyStatus";
         lblCopyStatus.Size = new Size(0, 15);

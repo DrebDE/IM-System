@@ -60,7 +60,7 @@ dotnet run --project src/ConsignmentStore.WinForms/ConsignmentStore.WinForms.csp
 
 - **Default Database Path:** `%LOCALAPPDATA%\ConsignmentStore\consignment.db`
 - **Default Demo Database Path:** `%LOCALAPPDATA%\ConsignmentStore\consignment-demo.db`
-- **View Active Path In-App:** Open **Help -> About / Database Path...** (or click **About / Database Info** in the bottom-left sidebar) to inspect, copy, or open the folder containing the active SQLite database file.
+- **View Active Path In-App:** Open **Help -> About / Database Path...** (or click **About...** on the navigation bar) to inspect, copy, or open the folder containing the active SQLite database file.
 - **First Launch & Persistence:** The database file and schema are created automatically from `database/schema.sql` on first launch. Existing data is preserved on every subsequent launch.
 - **Money & Precision Rules:**
   - All monetary amounts are stored as integer **cents** (USD) and commission rates as integer **basis points** (`20% = 2000 bp`, `0%–100%` with up to 2 decimal places).

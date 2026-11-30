@@ -64,8 +64,6 @@ partial class InventoryView
         SuspendLayout();
 
         // pnlFilters
-        pnlFilters.BackColor = Color.White;
-        pnlFilters.BorderStyle = BorderStyle.FixedSingle;
         pnlFilters.Controls.Add(btnClearFilters);
         pnlFilters.Controls.Add(btnApplyFilters);
         pnlFilters.Controls.Add(cmbStatusFilter);
@@ -79,7 +77,7 @@ partial class InventoryView
         pnlFilters.Dock = DockStyle.Top;
         pnlFilters.Location = new Point(0, 0);
         pnlFilters.Name = "pnlFilters";
-        pnlFilters.Size = new Size(1000, 62);
+        pnlFilters.Size = new Size(1000, 56);
         pnlFilters.TabIndex = 0;
 
         // lblSearch
@@ -242,7 +240,7 @@ partial class InventoryView
         gridItems.CellDoubleClick += GridItems_CellDoubleClick;
 
         // lblNoItems
-        lblNoItems.BackColor = Color.White;
+        lblNoItems.BackColor = SystemColors.Window;
         lblNoItems.Dock = DockStyle.Fill;
         lblNoItems.ForeColor = SystemColors.GrayText;
         lblNoItems.Location = new Point(0, 0);
@@ -256,7 +254,6 @@ partial class InventoryView
         // InventoryView
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Color.FromArgb(248, 250, 252);
         Controls.Add(pnlGridHost);
         Controls.Add(pnlActions);
         Controls.Add(pnlFilters);

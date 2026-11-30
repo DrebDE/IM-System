@@ -17,20 +17,15 @@ partial class MainForm
     private ToolStripMenuItem reportsToolStripMenuItem = null!;
     private ToolStripMenuItem helpToolStripMenuItem = null!;
     private ToolStripMenuItem aboutToolStripMenuItem = null!;
-    private Panel pnlSidebar = null!;
-    private Label lblAppBrand = null!;
-    private Label lblAppSubBrand = null!;
+    private Panel pnlNav = null!;
     private Button btnNavDashboard = null!;
     private Button btnNavSellers = null!;
     private Button btnNavInventory = null!;
     private Button btnNavSales = null!;
     private Button btnNavPayouts = null!;
     private Button btnNavReports = null!;
+    private Label lblDbNotice = null!;
     private Button btnNavAbout = null!;
-    private Panel pnlMain = null!;
-    private Panel pnlHeader = null!;
-    private Label lblScreenTitle = null!;
-    private Label lblDbBadge = null!;
     private Panel pnlContent = null!;
     private StatusStrip statusStrip = null!;
     private ToolStripStatusLabel lblStatusMessage = null!;
@@ -63,28 +58,21 @@ partial class MainForm
         reportsToolStripMenuItem = new ToolStripMenuItem();
         helpToolStripMenuItem = new ToolStripMenuItem();
         aboutToolStripMenuItem = new ToolStripMenuItem();
-        pnlSidebar = new Panel();
+        pnlNav = new Panel();
         btnNavAbout = new Button();
+        lblDbNotice = new Label();
         btnNavReports = new Button();
         btnNavPayouts = new Button();
         btnNavSales = new Button();
         btnNavInventory = new Button();
         btnNavSellers = new Button();
         btnNavDashboard = new Button();
-        lblAppSubBrand = new Label();
-        lblAppBrand = new Label();
-        pnlMain = new Panel();
         pnlContent = new Panel();
-        pnlHeader = new Panel();
-        lblDbBadge = new Label();
-        lblScreenTitle = new Label();
         statusStrip = new StatusStrip();
         lblStatusMessage = new ToolStripStatusLabel();
         lblStatusDb = new ToolStripStatusLabel();
         menuStrip.SuspendLayout();
-        pnlSidebar.SuspendLayout();
-        pnlMain.SuspendLayout();
-        pnlHeader.SuspendLayout();
+        pnlNav.SuspendLayout();
         statusStrip.SuspendLayout();
         SuspendLayout();
 
@@ -97,7 +85,7 @@ partial class MainForm
         });
         menuStrip.Location = new Point(0, 0);
         menuStrip.Name = "menuStrip";
-        menuStrip.Size = new Size(1240, 24);
+        menuStrip.Size = new Size(1120, 24);
         menuStrip.TabIndex = 0;
         menuStrip.Text = "Main Menu";
 
@@ -201,203 +189,101 @@ partial class MainForm
         aboutToolStripMenuItem.Text = "&About / Database Path...";
         aboutToolStripMenuItem.Click += AboutToolStripMenuItem_Click;
 
-        // pnlSidebar
-        pnlSidebar.BackColor = Color.FromArgb(30, 41, 59);
-        pnlSidebar.Controls.Add(btnNavAbout);
-        pnlSidebar.Controls.Add(btnNavReports);
-        pnlSidebar.Controls.Add(btnNavPayouts);
-        pnlSidebar.Controls.Add(btnNavSales);
-        pnlSidebar.Controls.Add(btnNavInventory);
-        pnlSidebar.Controls.Add(btnNavSellers);
-        pnlSidebar.Controls.Add(btnNavDashboard);
-        pnlSidebar.Controls.Add(lblAppSubBrand);
-        pnlSidebar.Controls.Add(lblAppBrand);
-        pnlSidebar.Dock = DockStyle.Left;
-        pnlSidebar.Location = new Point(0, 24);
-        pnlSidebar.Name = "pnlSidebar";
-        pnlSidebar.Padding = new Padding(10, 14, 10, 14);
-        pnlSidebar.Size = new Size(205, 714);
-        pnlSidebar.TabIndex = 1;
-
-        // lblAppBrand
-        lblAppBrand.AutoSize = true;
-        lblAppBrand.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point);
-        lblAppBrand.ForeColor = Color.White;
-        lblAppBrand.Location = new Point(14, 16);
-        lblAppBrand.Name = "lblAppBrand";
-        lblAppBrand.Size = new Size(156, 21);
-        lblAppBrand.TabIndex = 0;
-        lblAppBrand.Text = "Consignment Store";
-
-        // lblAppSubBrand
-        lblAppSubBrand.AutoSize = true;
-        lblAppSubBrand.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
-        lblAppSubBrand.ForeColor = Color.FromArgb(148, 163, 184);
-        lblAppSubBrand.Location = new Point(15, 39);
-        lblAppSubBrand.Name = "lblAppSubBrand";
-        lblAppSubBrand.Size = new Size(140, 15);
-        lblAppSubBrand.TabIndex = 1;
-        lblAppSubBrand.Text = "Sales & Payout System";
+        // pnlNav
+        pnlNav.BorderStyle = BorderStyle.FixedSingle;
+        pnlNav.Controls.Add(btnNavAbout);
+        pnlNav.Controls.Add(lblDbNotice);
+        pnlNav.Controls.Add(btnNavReports);
+        pnlNav.Controls.Add(btnNavPayouts);
+        pnlNav.Controls.Add(btnNavSales);
+        pnlNav.Controls.Add(btnNavInventory);
+        pnlNav.Controls.Add(btnNavSellers);
+        pnlNav.Controls.Add(btnNavDashboard);
+        pnlNav.Dock = DockStyle.Top;
+        pnlNav.Location = new Point(0, 24);
+        pnlNav.Name = "pnlNav";
+        pnlNav.Size = new Size(1120, 42);
+        pnlNav.TabIndex = 1;
 
         // btnNavDashboard
-        btnNavDashboard.FlatAppearance.BorderSize = 0;
-        btnNavDashboard.FlatStyle = FlatStyle.Flat;
-        btnNavDashboard.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        btnNavDashboard.ForeColor = Color.White;
-        btnNavDashboard.Location = new Point(10, 78);
+        btnNavDashboard.Location = new Point(8, 6);
         btnNavDashboard.Name = "btnNavDashboard";
-        btnNavDashboard.Padding = new Padding(10, 0, 0, 0);
-        btnNavDashboard.Size = new Size(185, 40);
-        btnNavDashboard.TabIndex = 2;
+        btnNavDashboard.Size = new Size(92, 28);
+        btnNavDashboard.TabIndex = 0;
         btnNavDashboard.Text = "Dashboard";
-        btnNavDashboard.TextAlign = ContentAlignment.MiddleLeft;
-        btnNavDashboard.UseVisualStyleBackColor = false;
+        btnNavDashboard.UseVisualStyleBackColor = true;
         btnNavDashboard.Click += NavDashboard_Click;
 
         // btnNavSellers
-        btnNavSellers.FlatAppearance.BorderSize = 0;
-        btnNavSellers.FlatStyle = FlatStyle.Flat;
-        btnNavSellers.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        btnNavSellers.ForeColor = Color.White;
-        btnNavSellers.Location = new Point(10, 124);
+        btnNavSellers.Location = new Point(106, 6);
         btnNavSellers.Name = "btnNavSellers";
-        btnNavSellers.Padding = new Padding(10, 0, 0, 0);
-        btnNavSellers.Size = new Size(185, 40);
-        btnNavSellers.TabIndex = 3;
+        btnNavSellers.Size = new Size(92, 28);
+        btnNavSellers.TabIndex = 1;
         btnNavSellers.Text = "Sellers";
-        btnNavSellers.TextAlign = ContentAlignment.MiddleLeft;
-        btnNavSellers.UseVisualStyleBackColor = false;
+        btnNavSellers.UseVisualStyleBackColor = true;
         btnNavSellers.Click += NavSellers_Click;
 
         // btnNavInventory
-        btnNavInventory.FlatAppearance.BorderSize = 0;
-        btnNavInventory.FlatStyle = FlatStyle.Flat;
-        btnNavInventory.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        btnNavInventory.ForeColor = Color.White;
-        btnNavInventory.Location = new Point(10, 170);
+        btnNavInventory.Location = new Point(204, 6);
         btnNavInventory.Name = "btnNavInventory";
-        btnNavInventory.Padding = new Padding(10, 0, 0, 0);
-        btnNavInventory.Size = new Size(185, 40);
-        btnNavInventory.TabIndex = 4;
+        btnNavInventory.Size = new Size(92, 28);
+        btnNavInventory.TabIndex = 2;
         btnNavInventory.Text = "Inventory";
-        btnNavInventory.TextAlign = ContentAlignment.MiddleLeft;
-        btnNavInventory.UseVisualStyleBackColor = false;
+        btnNavInventory.UseVisualStyleBackColor = true;
         btnNavInventory.Click += NavInventory_Click;
 
         // btnNavSales
-        btnNavSales.FlatAppearance.BorderSize = 0;
-        btnNavSales.FlatStyle = FlatStyle.Flat;
-        btnNavSales.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        btnNavSales.ForeColor = Color.White;
-        btnNavSales.Location = new Point(10, 216);
+        btnNavSales.Location = new Point(302, 6);
         btnNavSales.Name = "btnNavSales";
-        btnNavSales.Padding = new Padding(10, 0, 0, 0);
-        btnNavSales.Size = new Size(185, 40);
-        btnNavSales.TabIndex = 5;
+        btnNavSales.Size = new Size(92, 28);
+        btnNavSales.TabIndex = 3;
         btnNavSales.Text = "Sales";
-        btnNavSales.TextAlign = ContentAlignment.MiddleLeft;
-        btnNavSales.UseVisualStyleBackColor = false;
+        btnNavSales.UseVisualStyleBackColor = true;
         btnNavSales.Click += NavSales_Click;
 
         // btnNavPayouts
-        btnNavPayouts.FlatAppearance.BorderSize = 0;
-        btnNavPayouts.FlatStyle = FlatStyle.Flat;
-        btnNavPayouts.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        btnNavPayouts.ForeColor = Color.White;
-        btnNavPayouts.Location = new Point(10, 262);
+        btnNavPayouts.Location = new Point(400, 6);
         btnNavPayouts.Name = "btnNavPayouts";
-        btnNavPayouts.Padding = new Padding(10, 0, 0, 0);
-        btnNavPayouts.Size = new Size(185, 40);
-        btnNavPayouts.TabIndex = 6;
+        btnNavPayouts.Size = new Size(92, 28);
+        btnNavPayouts.TabIndex = 4;
         btnNavPayouts.Text = "Payouts";
-        btnNavPayouts.TextAlign = ContentAlignment.MiddleLeft;
-        btnNavPayouts.UseVisualStyleBackColor = false;
+        btnNavPayouts.UseVisualStyleBackColor = true;
         btnNavPayouts.Click += NavPayouts_Click;
 
         // btnNavReports
-        btnNavReports.FlatAppearance.BorderSize = 0;
-        btnNavReports.FlatStyle = FlatStyle.Flat;
-        btnNavReports.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
-        btnNavReports.ForeColor = Color.White;
-        btnNavReports.Location = new Point(10, 308);
+        btnNavReports.Location = new Point(498, 6);
         btnNavReports.Name = "btnNavReports";
-        btnNavReports.Padding = new Padding(10, 0, 0, 0);
-        btnNavReports.Size = new Size(185, 40);
-        btnNavReports.TabIndex = 7;
+        btnNavReports.Size = new Size(92, 28);
+        btnNavReports.TabIndex = 5;
         btnNavReports.Text = "Reports";
-        btnNavReports.TextAlign = ContentAlignment.MiddleLeft;
-        btnNavReports.UseVisualStyleBackColor = false;
+        btnNavReports.UseVisualStyleBackColor = true;
         btnNavReports.Click += NavReports_Click;
 
+        // lblDbNotice
+        lblDbNotice.AutoSize = true;
+        lblDbNotice.Location = new Point(606, 13);
+        lblDbNotice.Name = "lblDbNotice";
+        lblDbNotice.Size = new Size(0, 15);
+        lblDbNotice.TabIndex = 6;
+        lblDbNotice.Visible = false;
+
         // btnNavAbout
-        btnNavAbout.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-        btnNavAbout.BackColor = Color.FromArgb(51, 65, 85);
-        btnNavAbout.FlatAppearance.BorderSize = 0;
-        btnNavAbout.FlatStyle = FlatStyle.Flat;
-        btnNavAbout.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
-        btnNavAbout.ForeColor = Color.FromArgb(226, 232, 240);
-        btnNavAbout.Location = new Point(10, 664);
+        btnNavAbout.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnNavAbout.Location = new Point(1024, 6);
         btnNavAbout.Name = "btnNavAbout";
-        btnNavAbout.Size = new Size(185, 34);
-        btnNavAbout.TabIndex = 8;
-        btnNavAbout.Text = "About / Database Info";
-        btnNavAbout.UseVisualStyleBackColor = false;
+        btnNavAbout.Size = new Size(86, 28);
+        btnNavAbout.TabIndex = 7;
+        btnNavAbout.Text = "About...";
+        btnNavAbout.UseVisualStyleBackColor = true;
         btnNavAbout.Click += AboutToolStripMenuItem_Click;
 
-        // pnlMain
-        pnlMain.Controls.Add(pnlContent);
-        pnlMain.Controls.Add(pnlHeader);
-        pnlMain.Dock = DockStyle.Fill;
-        pnlMain.Location = new Point(205, 24);
-        pnlMain.Name = "pnlMain";
-        pnlMain.Size = new Size(1035, 714);
-        pnlMain.TabIndex = 2;
-
-        // pnlHeader
-        pnlHeader.BackColor = Color.White;
-        pnlHeader.BorderStyle = BorderStyle.FixedSingle;
-        pnlHeader.Controls.Add(lblDbBadge);
-        pnlHeader.Controls.Add(lblScreenTitle);
-        pnlHeader.Dock = DockStyle.Top;
-        pnlHeader.Location = new Point(0, 0);
-        pnlHeader.Name = "pnlHeader";
-        pnlHeader.Padding = new Padding(16, 10, 16, 10);
-        pnlHeader.Size = new Size(1035, 52);
-        pnlHeader.TabIndex = 0;
-
-        // lblScreenTitle
-        lblScreenTitle.AutoSize = true;
-        lblScreenTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point);
-        lblScreenTitle.ForeColor = Color.FromArgb(15, 23, 42);
-        lblScreenTitle.Location = new Point(16, 12);
-        lblScreenTitle.Name = "lblScreenTitle";
-        lblScreenTitle.Size = new Size(112, 25);
-        lblScreenTitle.TabIndex = 0;
-        lblScreenTitle.Text = "Dashboard";
-
-        // lblDbBadge
-        lblDbBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        lblDbBadge.AutoSize = true;
-        lblDbBadge.BackColor = Color.FromArgb(254, 243, 199);
-        lblDbBadge.BorderStyle = BorderStyle.FixedSingle;
-        lblDbBadge.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point);
-        lblDbBadge.ForeColor = Color.FromArgb(146, 64, 14);
-        lblDbBadge.Location = new Point(820, 16);
-        lblDbBadge.Name = "lblDbBadge";
-        lblDbBadge.Padding = new Padding(6, 2, 6, 2);
-        lblDbBadge.Size = new Size(195, 21);
-        lblDbBadge.TabIndex = 1;
-        lblDbBadge.Text = "Custom / Demo Database";
-        lblDbBadge.Visible = false;
-
         // pnlContent
-        pnlContent.BackColor = Color.FromArgb(248, 250, 252);
         pnlContent.Dock = DockStyle.Fill;
-        pnlContent.Location = new Point(0, 52);
+        pnlContent.Location = new Point(0, 66);
         pnlContent.Name = "pnlContent";
-        pnlContent.Padding = new Padding(14);
-        pnlContent.Size = new Size(1035, 662);
-        pnlContent.TabIndex = 1;
+        pnlContent.Padding = new Padding(8);
+        pnlContent.Size = new Size(1120, 632);
+        pnlContent.TabIndex = 2;
 
         // statusStrip
         statusStrip.Items.AddRange(new ToolStripItem[]
@@ -405,15 +291,15 @@ partial class MainForm
             lblStatusMessage,
             lblStatusDb,
         });
-        statusStrip.Location = new Point(0, 738);
+        statusStrip.Location = new Point(0, 698);
         statusStrip.Name = "statusStrip";
-        statusStrip.Size = new Size(1240, 22);
+        statusStrip.Size = new Size(1120, 22);
         statusStrip.TabIndex = 3;
         statusStrip.Text = "Status Strip";
 
         // lblStatusMessage
         lblStatusMessage.Name = "lblStatusMessage";
-        lblStatusMessage.Size = new Size(1080, 17);
+        lblStatusMessage.Size = new Size(960, 17);
         lblStatusMessage.Spring = true;
         lblStatusMessage.Text = "Ready";
         lblStatusMessage.TextAlign = ContentAlignment.MiddleLeft;
@@ -426,23 +312,20 @@ partial class MainForm
         // MainForm
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        ClientSize = new Size(1240, 760);
-        Controls.Add(pnlMain);
-        Controls.Add(pnlSidebar);
+        ClientSize = new Size(1120, 720);
+        Controls.Add(pnlContent);
+        Controls.Add(pnlNav);
         Controls.Add(statusStrip);
         Controls.Add(menuStrip);
         MainMenuStrip = menuStrip;
-        MinimumSize = new Size(1040, 680);
+        MinimumSize = new Size(960, 640);
         Name = "MainForm";
         StartPosition = FormStartPosition.CenterScreen;
         Text = "Consignment Store Sales and Payout System";
         menuStrip.ResumeLayout(false);
         menuStrip.PerformLayout();
-        pnlSidebar.ResumeLayout(false);
-        pnlSidebar.PerformLayout();
-        pnlMain.ResumeLayout(false);
-        pnlHeader.ResumeLayout(false);
-        pnlHeader.PerformLayout();
+        pnlNav.ResumeLayout(false);
+        pnlNav.PerformLayout();
         statusStrip.ResumeLayout(false);
         statusStrip.PerformLayout();
         ResumeLayout(false);

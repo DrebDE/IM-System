@@ -25,7 +25,6 @@ public partial class AboutDialog : Form
         lblModeValue.Text = isCustomDatabase
             ? "Custom / Demo database (--db or --sample-data)"
             : "Default store database (Local AppData)";
-        lblModeValue.ForeColor = isCustomDatabase ? Color.FromArgb(146, 64, 14) : SystemColors.ControlText;
         txtActivePath.Text = activeDatabasePath;
         txtDefaultPath.Text = Database.DefaultDatabasePath;
     }

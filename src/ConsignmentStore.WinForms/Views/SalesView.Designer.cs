@@ -127,7 +127,6 @@ partial class SalesView
         splitSales.Panel1.Controls.Add(grpRecordSale);
 
         // grpRecordSale
-        grpRecordSale.BackColor = Color.White;
         grpRecordSale.Controls.Add(btnRecordSale);
         grpRecordSale.Controls.Add(pnlPreview);
         grpRecordSale.Controls.Add(lblPriceHint);
@@ -200,7 +199,7 @@ partial class SalesView
         btnRefreshAvailable.Click += BtnRefreshAvailable_Click;
 
         // lblItemDetails
-        lblItemDetails.ForeColor = Color.FromArgb(71, 85, 105);
+        lblItemDetails.ForeColor = SystemColors.GrayText;
         lblItemDetails.Location = new Point(132, 92);
         lblItemDetails.Name = "lblItemDetails";
         lblItemDetails.Size = new Size(424, 38);
@@ -235,7 +234,6 @@ partial class SalesView
 
         // pnlPreview
         pnlPreview.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        pnlPreview.BackColor = Color.FromArgb(248, 250, 252);
         pnlPreview.BorderStyle = BorderStyle.FixedSingle;
         pnlPreview.Controls.Add(lblPreviewStatus);
         pnlPreview.Controls.Add(lblPreviewSellerShare);
@@ -308,7 +306,6 @@ partial class SalesView
         // lblPreviewCommission
         lblPreviewCommission.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblPreviewCommission.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
-        lblPreviewCommission.ForeColor = Color.FromArgb(30, 64, 175);
         lblPreviewCommission.Location = new Point(220, 86);
         lblPreviewCommission.Name = "lblPreviewCommission";
         lblPreviewCommission.Size = new Size(172, 17);
@@ -318,17 +315,16 @@ partial class SalesView
 
         // lblPreviewSellerShareCaption
         lblPreviewSellerShareCaption.AutoSize = true;
-        lblPreviewSellerShareCaption.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
+        lblPreviewSellerShareCaption.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point);
         lblPreviewSellerShareCaption.Location = new Point(12, 112);
         lblPreviewSellerShareCaption.Name = "lblPreviewSellerShareCaption";
-        lblPreviewSellerShareCaption.Size = new Size(88, 17);
+        lblPreviewSellerShareCaption.Size = new Size(82, 15);
         lblPreviewSellerShareCaption.TabIndex = 7;
         lblPreviewSellerShareCaption.Text = "Seller Share:";
 
         // lblPreviewSellerShare
         lblPreviewSellerShare.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        lblPreviewSellerShare.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point);
-        lblPreviewSellerShare.ForeColor = Color.FromArgb(22, 101, 52);
+        lblPreviewSellerShare.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
         lblPreviewSellerShare.Location = new Point(220, 110);
         lblPreviewSellerShare.Name = "lblPreviewSellerShare";
         lblPreviewSellerShare.Size = new Size(172, 20);
@@ -338,7 +334,7 @@ partial class SalesView
 
         // lblPreviewStatus
         lblPreviewStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-        lblPreviewStatus.ForeColor = Color.FromArgb(180, 83, 9);
+        lblPreviewStatus.ForeColor = SystemColors.GrayText;
         lblPreviewStatus.Location = new Point(12, 136);
         lblPreviewStatus.Name = "lblPreviewStatus";
         lblPreviewStatus.Size = new Size(382, 20);
@@ -347,16 +343,12 @@ partial class SalesView
 
         // btnRecordSale
         btnRecordSale.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-        btnRecordSale.BackColor = Color.FromArgb(37, 99, 235);
-        btnRecordSale.FlatStyle = FlatStyle.Flat;
-        btnRecordSale.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-        btnRecordSale.ForeColor = Color.White;
         btnRecordSale.Location = new Point(823, 192);
         btnRecordSale.Name = "btnRecordSale";
-        btnRecordSale.Size = new Size(160, 34);
+        btnRecordSale.Size = new Size(160, 32);
         btnRecordSale.TabIndex = 11;
         btnRecordSale.Text = "Record Sale...";
-        btnRecordSale.UseVisualStyleBackColor = false;
+        btnRecordSale.UseVisualStyleBackColor = true;
         btnRecordSale.Click += BtnRecordSale_Click;
 
         // splitSales.Panel2
@@ -488,7 +480,6 @@ partial class SalesView
 
         // lblHistoryTotals
         lblHistoryTotals.AutoSize = true;
-        lblHistoryTotals.ForeColor = Color.FromArgb(71, 85, 105);
         lblHistoryTotals.Location = new Point(4, 38);
         lblHistoryTotals.Name = "lblHistoryTotals";
         lblHistoryTotals.Size = new Size(195, 15);
@@ -513,7 +504,7 @@ partial class SalesView
         gridSalesHistory.TabIndex = 0;
 
         // lblNoHistory
-        lblNoHistory.BackColor = Color.White;
+        lblNoHistory.BackColor = SystemColors.Window;
         lblNoHistory.Dock = DockStyle.Fill;
         lblNoHistory.ForeColor = SystemColors.GrayText;
         lblNoHistory.Location = new Point(0, 0);
@@ -527,7 +518,6 @@ partial class SalesView
         // SalesView
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Color.FromArgb(248, 250, 252);
         Controls.Add(splitSales);
         Name = "SalesView";
         Size = new Size(1000, 630);

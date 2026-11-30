@@ -159,7 +159,6 @@ partial class ReportsView
         tabReports.SelectedIndexChanged += TabReports_SelectedIndexChanged;
 
         // ===== Tab 1: Sales Summary =====
-        tabSalesSummary.BackColor = Color.FromArgb(248, 250, 252);
         tabSalesSummary.Controls.Add(pnlSalesGridHost);
         tabSalesSummary.Controls.Add(pnlSalesTotals);
         tabSalesSummary.Controls.Add(pnlSalesControls);
@@ -169,10 +168,9 @@ partial class ReportsView
         tabSalesSummary.Size = new Size(992, 602);
         tabSalesSummary.TabIndex = 0;
         tabSalesSummary.Text = "Sales Summary";
+        tabSalesSummary.UseVisualStyleBackColor = true;
 
         // pnlSalesControls
-        pnlSalesControls.BackColor = Color.White;
-        pnlSalesControls.BorderStyle = BorderStyle.FixedSingle;
         pnlSalesControls.Controls.Add(btnSales30Days);
         pnlSalesControls.Controls.Add(btnSalesThisMonth);
         pnlSalesControls.Controls.Add(btnSales7Days);
@@ -264,7 +262,6 @@ partial class ReportsView
         btnSales30Days.Click += BtnSales30Days_Click;
 
         // pnlSalesTotals
-        pnlSalesTotals.BackColor = Color.FromArgb(241, 245, 249);
         pnlSalesTotals.BorderStyle = BorderStyle.FixedSingle;
         pnlSalesTotals.Controls.Add(lblSalesTotalsText);
         pnlSalesTotals.Dock = DockStyle.Top;
@@ -301,7 +298,7 @@ partial class ReportsView
         gridSalesReport.TabIndex = 0;
 
         // lblNoSalesReport
-        lblNoSalesReport.BackColor = Color.White;
+        lblNoSalesReport.BackColor = SystemColors.Window;
         lblNoSalesReport.Dock = DockStyle.Fill;
         lblNoSalesReport.ForeColor = SystemColors.GrayText;
         lblNoSalesReport.Location = new Point(0, 8);
@@ -313,7 +310,6 @@ partial class ReportsView
         lblNoSalesReport.Visible = false;
 
         // ===== Tab 2: Outstanding Balances =====
-        tabBalances.BackColor = Color.FromArgb(248, 250, 252);
         tabBalances.Controls.Add(splitBalances);
         tabBalances.Controls.Add(pnlBalancesHeader);
         tabBalances.Location = new Point(4, 24);
@@ -322,24 +318,22 @@ partial class ReportsView
         tabBalances.Size = new Size(992, 602);
         tabBalances.TabIndex = 1;
         tabBalances.Text = "Outstanding Balances";
+        tabBalances.UseVisualStyleBackColor = true;
 
         // pnlBalancesHeader
-        pnlBalancesHeader.BackColor = Color.White;
-        pnlBalancesHeader.BorderStyle = BorderStyle.FixedSingle;
         pnlBalancesHeader.Controls.Add(btnRefreshBalances);
         pnlBalancesHeader.Controls.Add(chkFilterUnpaidBySeller);
         pnlBalancesHeader.Controls.Add(lblBalancesTotals);
         pnlBalancesHeader.Dock = DockStyle.Top;
         pnlBalancesHeader.Location = new Point(8, 8);
         pnlBalancesHeader.Name = "pnlBalancesHeader";
-        pnlBalancesHeader.Size = new Size(976, 48);
+        pnlBalancesHeader.Size = new Size(976, 44);
         pnlBalancesHeader.TabIndex = 0;
 
         // lblBalancesTotals
         lblBalancesTotals.AutoSize = true;
-        lblBalancesTotals.Font = new Font("Segoe UI", 10F, FontStyle.Bold, GraphicsUnit.Point);
-        lblBalancesTotals.ForeColor = Color.FromArgb(180, 83, 9);
-        lblBalancesTotals.Location = new Point(12, 14);
+        lblBalancesTotals.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point);
+        lblBalancesTotals.Location = new Point(4, 14);
         lblBalancesTotals.Name = "lblBalancesTotals";
         lblBalancesTotals.Size = new Size(340, 19);
         lblBalancesTotals.TabIndex = 0;
@@ -404,7 +398,7 @@ partial class ReportsView
         gridBalancesSellers.SelectionChanged += GridBalancesSellers_SelectionChanged;
 
         // lblNoBalancesSellers
-        lblNoBalancesSellers.BackColor = Color.White;
+        lblNoBalancesSellers.BackColor = SystemColors.Window;
         lblNoBalancesSellers.Dock = DockStyle.Fill;
         lblNoBalancesSellers.ForeColor = SystemColors.GrayText;
         lblNoBalancesSellers.Location = new Point(8, 24);
@@ -439,7 +433,7 @@ partial class ReportsView
         gridBalancesSales.TabIndex = 0;
 
         // lblNoBalancesSales
-        lblNoBalancesSales.BackColor = Color.White;
+        lblNoBalancesSales.BackColor = SystemColors.Window;
         lblNoBalancesSales.Dock = DockStyle.Fill;
         lblNoBalancesSales.ForeColor = SystemColors.GrayText;
         lblNoBalancesSales.Location = new Point(8, 24);
@@ -451,7 +445,6 @@ partial class ReportsView
         lblNoBalancesSales.Visible = false;
 
         // ===== Tab 3: Payout History =====
-        tabPayoutHistory.BackColor = Color.FromArgb(248, 250, 252);
         tabPayoutHistory.Controls.Add(splitPayoutReport);
         tabPayoutHistory.Controls.Add(pnlPayoutTotals);
         tabPayoutHistory.Controls.Add(pnlPayoutControls);
@@ -461,10 +454,9 @@ partial class ReportsView
         tabPayoutHistory.Size = new Size(992, 602);
         tabPayoutHistory.TabIndex = 2;
         tabPayoutHistory.Text = "Payout History";
+        tabPayoutHistory.UseVisualStyleBackColor = true;
 
         // pnlPayoutControls
-        pnlPayoutControls.BackColor = Color.White;
-        pnlPayoutControls.BorderStyle = BorderStyle.FixedSingle;
         pnlPayoutControls.Controls.Add(btnRunPayoutReport);
         pnlPayoutControls.Controls.Add(cmbPayoutSeller);
         pnlPayoutControls.Controls.Add(lblPayoutSeller);
@@ -534,7 +526,6 @@ partial class ReportsView
         btnRunPayoutReport.Click += BtnRunPayoutReport_Click;
 
         // pnlPayoutTotals
-        pnlPayoutTotals.BackColor = Color.FromArgb(241, 245, 249);
         pnlPayoutTotals.BorderStyle = BorderStyle.FixedSingle;
         pnlPayoutTotals.Controls.Add(lblPayoutTotalsText);
         pnlPayoutTotals.Dock = DockStyle.Top;
@@ -590,7 +581,7 @@ partial class ReportsView
         gridPayoutReport.SelectionChanged += GridPayoutReport_SelectionChanged;
 
         // lblNoPayoutReport
-        lblNoPayoutReport.BackColor = Color.White;
+        lblNoPayoutReport.BackColor = SystemColors.Window;
         lblNoPayoutReport.Dock = DockStyle.Fill;
         lblNoPayoutReport.ForeColor = SystemColors.GrayText;
         lblNoPayoutReport.Location = new Point(8, 24);
@@ -625,7 +616,7 @@ partial class ReportsView
         gridPayoutIncludedSales.TabIndex = 0;
 
         // lblNoPayoutIncluded
-        lblNoPayoutIncluded.BackColor = Color.White;
+        lblNoPayoutIncluded.BackColor = SystemColors.Window;
         lblNoPayoutIncluded.Dock = DockStyle.Fill;
         lblNoPayoutIncluded.ForeColor = SystemColors.GrayText;
         lblNoPayoutIncluded.Location = new Point(8, 24);
@@ -639,7 +630,6 @@ partial class ReportsView
         // ReportsView
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Color.FromArgb(248, 250, 252);
         Controls.Add(tabReports);
         Name = "ReportsView";
         Size = new Size(1000, 630);

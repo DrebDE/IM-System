@@ -136,7 +136,6 @@ public partial class SellersView : UserControl, IAppView
 
         long balanceCents = _services.Sellers.GetUnpaidBalanceCents(seller.SellerId);
         lblSelectedBalance.Text = $"Unpaid Balance: {Money.Format(balanceCents)}";
-        lblSelectedBalance.ForeColor = balanceCents > 0 ? Color.FromArgb(180, 83, 9) : Color.FromArgb(22, 101, 52);
         PositionBalanceLabel();
 
         List<Item> inventory = _services.Sellers.GetInventory(seller.SellerId);
