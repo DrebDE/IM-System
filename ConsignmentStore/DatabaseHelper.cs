@@ -2,322 +2,285 @@ using Microsoft.Data.Sqlite;
 
 namespace ConsignmentStore;
 
-/// <summary>
-/// Handles the SQLite database connection and all simple SQL queries (CRUD + Sale + Payout).
-/// Every query uses parameterized SQL ($param) so user input is always safe.
-/// </summary>
 public class DatabaseHelper
 {
-    private readonly string _connectionString;
+    private readonly string connectionString;
 
-    public string DatabasePath { get; }
-
-    public DatabaseHelper(string? customDatabasePath = null)
+    public DatabaseHelper(string? dbPath = null)
     {
-        if (string.IsNullOrWhiteSpace(customDatabasePath))
+        if (string.IsNullOrWhiteSpace(dbPath))
         {
-            // Default database location: %LOCALAPPDATA%\ConsignmentStore\consignment_store.db
-            string folder = Path.Combine(
+            string appFolder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "ConsignmentStore");
-            DatabasePath = Path.Combine(folder, "consignment_store.db");
+            Directory.CreateDirectory(appFolder);
+            dbPath = Path.Combine(appFolder, "consignment_store.db");
         }
         else
         {
-            DatabasePath = Path.GetFullPath(customDatabasePath);
+            string? dir = Path.GetDirectoryName(Path.GetFullPath(dbPath));
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
         }
 
-        // Build a standard SQLite connection string.
-        SqliteConnectionStringBuilder builder = new SqliteConnectionStringBuilder();
-        builder.DataSource = DatabasePath;
-        builder.ForeignKeys = true;
-        _connectionString = builder.ToString();
+        connectionString = $"Data Source={dbPath};Foreign Keys=True";
     }
 
-    /// <summary>
-    /// Opens a connection to the SQLite database file and enables foreign keys.
-    /// </summary>
-    private SqliteConnection OpenConnection()
+    private SqliteConnection GetConnection()
     {
-        SqliteConnection connection = new SqliteConnection(_connectionString);
-        connection.Open();
+        SqliteConnection conn = new SqliteConnection(connectionString);
+        conn.Open();
 
-        using SqliteCommand pragma = connection.CreateCommand();
-        pragma.CommandText = "PRAGMA foreign_keys = ON;";
-        pragma.ExecuteNonQuery();
+        using SqliteCommand cmd = conn.CreateCommand();
+        cmd.CommandText = "PRAGMA foreign_keys = ON;";
+        cmd.ExecuteNonQuery();
 
-        return connection;
+        return conn;
     }
 
-    /// <summary>
-    /// Creates the database folder and table on first launch using schema.sql.
-    /// On a brand-new database, seeds a few sample rows so the table is ready to demo.
-    /// On later launches, all existing data is preserved.
-    /// </summary>
-    public void InitializeDatabase(bool seedSampleDataIfNew = true)
+    public void InitializeDatabase(bool insertSampleData = true)
     {
-        string? folder = Path.GetDirectoryName(DatabasePath);
-        if (!string.IsNullOrEmpty(folder))
-        {
-            Directory.CreateDirectory(folder);
-        }
+        using SqliteConnection conn = GetConnection();
 
-        using SqliteConnection connection = OpenConnection();
+        // Check if table already exists so existing records are kept
+        using SqliteCommand checkCmd = conn.CreateCommand();
+        checkCmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'ConsignmentItems';";
+        long exists = Convert.ToInt64(checkCmd.ExecuteScalar());
 
-        // Check if our ConsignmentItems table already exists.
-        using SqliteCommand tableCheck = connection.CreateCommand();
-        tableCheck.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'ConsignmentItems';";
-        long tableExists = Convert.ToInt64(tableCheck.ExecuteScalar());
-
-        if (tableExists == 1)
+        if (exists == 1)
         {
             return;
         }
 
-        // Read schema.sql from the app folder and create the table.
-        string schemaFile = Path.Combine(AppContext.BaseDirectory, "schema.sql");
-        string schemaSql = File.ReadAllText(schemaFile);
+        string schemaPath = Path.Combine(AppContext.BaseDirectory, "schema.sql");
+        string sql = File.ReadAllText(schemaPath);
 
-        using SqliteTransaction transaction = connection.BeginTransaction();
+        using SqliteTransaction tx = conn.BeginTransaction();
 
-        using (SqliteCommand createCmd = connection.CreateCommand())
+        using (SqliteCommand createCmd = conn.CreateCommand())
         {
-            createCmd.Transaction = transaction;
-            createCmd.CommandText = schemaSql;
+            createCmd.Transaction = tx;
+            createCmd.CommandText = sql;
             createCmd.ExecuteNonQuery();
         }
 
-        if (seedSampleDataIfNew)
+        if (insertSampleData)
         {
-            SeedSampleRows(connection, transaction);
+            InsertStarterData(conn, tx);
         }
 
-        using (SqliteCommand setVersion = connection.CreateCommand())
-        {
-            setVersion.Transaction = transaction;
-            setVersion.CommandText = "PRAGMA user_version = 1;";
-            setVersion.ExecuteNonQuery();
-        }
-
-        transaction.Commit();
+        tx.Commit();
     }
 
-    /// <summary>
-    /// Calculates the store commission and seller payout using exact decimal math.
-    /// Example: $50.00 at 20% -> $10.00 commission, $40.00 seller payout.
-    /// Example: $10.05 at 10% -> $1.01 commission, $9.04 seller payout.
-    /// </summary>
-    public static (decimal Commission, decimal SellerPayout) CalculateSplit(decimal price, decimal commissionRate)
+    public static (decimal Commission, decimal Payout) ComputeSplit(decimal price, decimal rate)
     {
-        decimal commission = Math.Round(price * (commissionRate / 100m), 2, MidpointRounding.AwayFromZero);
-        decimal sellerPayout = price - commission;
-        return (commission, sellerPayout);
+        decimal commission = Math.Round(price * (rate / 100m), 2, MidpointRounding.AwayFromZero);
+        decimal payout = price - commission;
+        return (commission, payout);
     }
 
-    /// <summary>
-    /// Loads all consignment items, with optional search (by code, seller, or item name) and status filter.
-    /// </summary>
-    public List<ConsignmentItem> GetItems(string searchText = "", string statusFilter = "All")
+    public string GetNextItemCode()
     {
-        List<ConsignmentItem> items = new List<ConsignmentItem>();
+        using SqliteConnection conn = GetConnection();
+        using SqliteCommand cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT IFNULL(MAX(ItemId), 0) FROM ConsignmentItems;";
+        int nextNum = 101 + Convert.ToInt32(cmd.ExecuteScalar());
 
-        using SqliteConnection connection = OpenConnection();
-        using SqliteCommand command = connection.CreateCommand();
-
-        List<string> whereClauses = new List<string>();
-        string cleanSearch = (searchText ?? string.Empty).Trim();
-
-        if (cleanSearch.Length > 0)
+        while (CodeExists(conn, "CS-" + nextNum))
         {
-            whereClauses.Add("(ItemCode LIKE $search OR SellerName LIKE $search OR ItemName LIKE $search)");
-            command.Parameters.AddWithValue("$search", "%" + cleanSearch + "%");
+            nextNum++;
         }
 
-        if (!string.IsNullOrWhiteSpace(statusFilter) && statusFilter != "All")
+        return "CS-" + nextNum;
+    }
+
+    private bool CodeExists(SqliteConnection conn, string code)
+    {
+        using SqliteCommand cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM ConsignmentItems WHERE ItemCode = $code COLLATE NOCASE;";
+        cmd.Parameters.AddWithValue("$code", code);
+        return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+    }
+
+    public List<ConsignmentItem> GetItems(string search = "", string status = "All")
+    {
+        List<ConsignmentItem> list = new List<ConsignmentItem>();
+
+        using SqliteConnection conn = GetConnection();
+        using SqliteCommand cmd = conn.CreateCommand();
+
+        string query = "SELECT ItemId, ItemCode, SellerName, ItemName, Category, Price, CommissionRate, " +
+                       "StoreCommission, SellerPayout, PaymentMethod, Status, SoldAt, PaidAt " +
+                       "FROM ConsignmentItems WHERE 1=1";
+
+        if (!string.IsNullOrWhiteSpace(search))
         {
-            whereClauses.Add("Status = $status");
-            command.Parameters.AddWithValue("$status", statusFilter);
+            query += " AND (ItemCode LIKE $search OR SellerName LIKE $search OR ItemName LIKE $search)";
+            cmd.Parameters.AddWithValue("$search", "%" + search.Trim() + "%");
         }
 
-        string sql = "SELECT ItemId, ItemCode, SellerName, SellerPhone, ItemName, Category, " +
-                     "Price, CommissionRate, StoreCommission, SellerPayout, Status, SoldAt, PaidAt, PaymentMethod, CreatedAt " +
-                     "FROM ConsignmentItems";
-
-        if (whereClauses.Count > 0)
+        if (!string.IsNullOrWhiteSpace(status) && status != "All")
         {
-            sql += " WHERE " + string.Join(" AND ", whereClauses);
+            query += " AND Status = $status";
+            cmd.Parameters.AddWithValue("$status", status);
         }
 
-        sql += " ORDER BY ItemId DESC;";
-        command.CommandText = sql;
+        query += " ORDER BY ItemId DESC;";
+        cmd.CommandText = query;
 
-        using SqliteDataReader reader = command.ExecuteReader();
+        using SqliteDataReader reader = cmd.ExecuteReader();
         while (reader.Read())
         {
-            ConsignmentItem item = new ConsignmentItem();
-            item.ItemId = reader.GetInt32(0);
-            item.ItemCode = reader.GetString(1);
-            item.SellerName = reader.GetString(2);
-            item.SellerPhone = reader.IsDBNull(3) ? string.Empty : reader.GetString(3);
-            item.ItemName = reader.GetString(4);
-            item.Category = reader.GetString(5);
-            item.Price = Convert.ToDecimal(reader.GetDouble(6));
-            item.CommissionRate = Convert.ToDecimal(reader.GetDouble(7));
-            item.StoreCommission = Convert.ToDecimal(reader.GetDouble(8));
-            item.SellerPayout = Convert.ToDecimal(reader.GetDouble(9));
-            item.Status = reader.GetString(10);
-            item.SoldAt = reader.IsDBNull(11) ? string.Empty : reader.GetString(11);
-            item.PaidAt = reader.IsDBNull(12) ? string.Empty : reader.GetString(12);
-            item.PaymentMethod = reader.IsDBNull(13) ? string.Empty : reader.GetString(13);
-            item.CreatedAt = reader.GetString(14);
-            items.Add(item);
+            ConsignmentItem item = new ConsignmentItem
+            {
+                ItemId = reader.GetInt32(0),
+                ItemCode = reader.GetString(1),
+                SellerName = reader.GetString(2),
+                ItemName = reader.GetString(3),
+                Category = reader.GetString(4),
+                Price = Convert.ToDecimal(reader.GetDouble(5)),
+                CommissionRate = Convert.ToDecimal(reader.GetDouble(6)),
+                StoreCommission = Convert.ToDecimal(reader.GetDouble(7)),
+                SellerPayout = Convert.ToDecimal(reader.GetDouble(8)),
+                PaymentMethod = reader.IsDBNull(9) ? "" : reader.GetString(9),
+                Status = reader.GetString(10),
+                SoldAt = reader.IsDBNull(11) ? "" : reader.GetString(11),
+                PaidAt = reader.IsDBNull(12) ? "" : reader.GetString(12)
+            };
+            list.Add(item);
         }
 
-        return items;
+        return list;
     }
 
-    /// <summary>Adds a new Available consignment item to SQLite.</summary>
     public int AddItem(ConsignmentItem item)
     {
-        var (commission, payout) = CalculateSplit(item.Price, item.CommissionRate);
+        string code = string.IsNullOrWhiteSpace(item.ItemCode) ? GetNextItemCode() : item.ItemCode.Trim();
+        var (commission, payout) = ComputeSplit(item.Price, item.CommissionRate);
 
-        using SqliteConnection connection = OpenConnection();
-        using SqliteCommand command = connection.CreateCommand();
-        command.CommandText =
+        using SqliteConnection conn = GetConnection();
+        using SqliteCommand cmd = conn.CreateCommand();
+        cmd.CommandText =
             "INSERT INTO ConsignmentItems " +
-            "(ItemCode, SellerName, SellerPhone, ItemName, Category, Price, CommissionRate, StoreCommission, SellerPayout, Status, CreatedAt) " +
-            "VALUES ($code, $seller, $phone, $name, $category, $price, $rate, $commission, $payout, 'Available', $createdAt) " +
+            "(ItemCode, SellerName, ItemName, Category, Price, CommissionRate, StoreCommission, SellerPayout, Status, CreatedAt) " +
+            "VALUES ($code, $seller, $name, $category, $price, $rate, $commission, $payout, 'Available', $created) " +
             "RETURNING ItemId;";
 
-        command.Parameters.AddWithValue("$code", item.ItemCode.Trim());
-        command.Parameters.AddWithValue("$seller", item.SellerName.Trim());
-        command.Parameters.AddWithValue("$phone", string.IsNullOrWhiteSpace(item.SellerPhone) ? DBNull.Value : item.SellerPhone.Trim());
-        command.Parameters.AddWithValue("$name", item.ItemName.Trim());
-        command.Parameters.AddWithValue("$category", item.Category.Trim());
-        command.Parameters.AddWithValue("$price", (double)item.Price);
-        command.Parameters.AddWithValue("$rate", (double)item.CommissionRate);
-        command.Parameters.AddWithValue("$commission", (double)commission);
-        command.Parameters.AddWithValue("$payout", (double)payout);
-        command.Parameters.AddWithValue("$createdAt", DateTime.Now.ToString("MM/dd hh:mm tt"));
+        cmd.Parameters.AddWithValue("$code", code);
+        cmd.Parameters.AddWithValue("$seller", item.SellerName.Trim());
+        cmd.Parameters.AddWithValue("$name", item.ItemName.Trim());
+        cmd.Parameters.AddWithValue("$category", item.Category.Trim());
+        cmd.Parameters.AddWithValue("$price", (double)item.Price);
+        cmd.Parameters.AddWithValue("$rate", (double)item.CommissionRate);
+        cmd.Parameters.AddWithValue("$commission", (double)commission);
+        cmd.Parameters.AddWithValue("$payout", (double)payout);
+        cmd.Parameters.AddWithValue("$created", DateTime.Now.ToString("MM/dd hh:mm tt"));
 
-        return Convert.ToInt32(command.ExecuteScalar());
+        return Convert.ToInt32(cmd.ExecuteScalar());
     }
 
-    /// <summary>Updates an Available item's details and recalculates commission & payout.</summary>
     public bool UpdateItem(ConsignmentItem item)
     {
-        var (commission, payout) = CalculateSplit(item.Price, item.CommissionRate);
+        var (commission, payout) = ComputeSplit(item.Price, item.CommissionRate);
 
-        using SqliteConnection connection = OpenConnection();
-        using SqliteCommand command = connection.CreateCommand();
-        command.CommandText =
+        using SqliteConnection conn = GetConnection();
+        using SqliteCommand cmd = conn.CreateCommand();
+        cmd.CommandText =
             "UPDATE ConsignmentItems " +
-            "SET ItemCode = $code, SellerName = $seller, SellerPhone = $phone, ItemName = $name, " +
-            "    Category = $category, Price = $price, CommissionRate = $rate, " +
-            "    StoreCommission = $commission, SellerPayout = $payout " +
+            "SET SellerName = $seller, ItemName = $name, Category = $category, " +
+            "    Price = $price, CommissionRate = $rate, StoreCommission = $commission, SellerPayout = $payout " +
             "WHERE ItemId = $id AND Status = 'Available';";
 
-        command.Parameters.AddWithValue("$id", item.ItemId);
-        command.Parameters.AddWithValue("$code", item.ItemCode.Trim());
-        command.Parameters.AddWithValue("$seller", item.SellerName.Trim());
-        command.Parameters.AddWithValue("$phone", string.IsNullOrWhiteSpace(item.SellerPhone) ? DBNull.Value : item.SellerPhone.Trim());
-        command.Parameters.AddWithValue("$name", item.ItemName.Trim());
-        command.Parameters.AddWithValue("$category", item.Category.Trim());
-        command.Parameters.AddWithValue("$price", (double)item.Price);
-        command.Parameters.AddWithValue("$rate", (double)item.CommissionRate);
-        command.Parameters.AddWithValue("$commission", (double)commission);
-        command.Parameters.AddWithValue("$payout", (double)payout);
+        cmd.Parameters.AddWithValue("$id", item.ItemId);
+        cmd.Parameters.AddWithValue("$seller", item.SellerName.Trim());
+        cmd.Parameters.AddWithValue("$name", item.ItemName.Trim());
+        cmd.Parameters.AddWithValue("$category", item.Category.Trim());
+        cmd.Parameters.AddWithValue("$price", (double)item.Price);
+        cmd.Parameters.AddWithValue("$rate", (double)item.CommissionRate);
+        cmd.Parameters.AddWithValue("$commission", (double)commission);
+        cmd.Parameters.AddWithValue("$payout", (double)payout);
 
-        return command.ExecuteNonQuery() == 1;
+        return cmd.ExecuteNonQuery() == 1;
     }
 
-    /// <summary>Deletes an Available item record by ID.</summary>
     public bool DeleteItem(int itemId)
     {
-        using SqliteConnection connection = OpenConnection();
-        using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM ConsignmentItems WHERE ItemId = $id AND Status = 'Available';";
-        command.Parameters.AddWithValue("$id", itemId);
-        return command.ExecuteNonQuery() == 1;
+        using SqliteConnection conn = GetConnection();
+        using SqliteCommand cmd = conn.CreateCommand();
+        cmd.CommandText = "DELETE FROM ConsignmentItems WHERE ItemId = $id AND Status = 'Available';";
+        cmd.Parameters.AddWithValue("$id", itemId);
+        return cmd.ExecuteNonQuery() == 1;
     }
 
-    /// <summary>
-    /// Marks an Available item as Sold (Status becomes 'Unpaid' so the seller can be paid out).
-    /// Prevents selling an already sold item.
-    /// </summary>
-    public bool MarkAsSold(int itemId, decimal actualSalePrice, decimal commissionRate)
+    public bool MarkAsSold(int itemId, decimal salePrice, decimal rate)
     {
-        var (commission, payout) = CalculateSplit(actualSalePrice, commissionRate);
+        var (commission, payout) = ComputeSplit(salePrice, rate);
+        string status = payout > 0 ? "Unpaid" : "Paid";
+        string now = DateTime.Now.ToString("MM/dd hh:mm tt");
 
-        // If seller payout is $0.00 (100% commission), no payout is owed so mark directly as Paid.
-        string newStatus = payout > 0 ? "Unpaid" : "Paid";
-        string timestamp = DateTime.Now.ToString("MM/dd hh:mm tt");
-
-        using SqliteConnection connection = OpenConnection();
-        using SqliteTransaction transaction = connection.BeginTransaction();
-        using SqliteCommand command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText =
+        using SqliteConnection conn = GetConnection();
+        using SqliteTransaction tx = conn.BeginTransaction();
+        using SqliteCommand cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText =
             "UPDATE ConsignmentItems " +
-            "SET Price = $price, CommissionRate = $rate, StoreCommission = $commission, SellerPayout = $payout, " +
-            "    Status = $status, SoldAt = $soldAt, PaidAt = $paidAt " +
+            "SET Price = $price, CommissionRate = $rate, StoreCommission = $commission, " +
+            "    SellerPayout = $payout, Status = $status, SoldAt = $soldAt, PaidAt = $paidAt " +
             "WHERE ItemId = $id AND Status = 'Available';";
 
-        command.Parameters.AddWithValue("$id", itemId);
-        command.Parameters.AddWithValue("$price", (double)actualSalePrice);
-        command.Parameters.AddWithValue("$rate", (double)commissionRate);
-        command.Parameters.AddWithValue("$commission", (double)commission);
-        command.Parameters.AddWithValue("$payout", (double)payout);
-        command.Parameters.AddWithValue("$status", newStatus);
-        command.Parameters.AddWithValue("$soldAt", timestamp);
-        command.Parameters.AddWithValue("$paidAt", payout == 0 ? timestamp : DBNull.Value);
+        cmd.Parameters.AddWithValue("$id", itemId);
+        cmd.Parameters.AddWithValue("$price", (double)salePrice);
+        cmd.Parameters.AddWithValue("$rate", (double)rate);
+        cmd.Parameters.AddWithValue("$commission", (double)commission);
+        cmd.Parameters.AddWithValue("$payout", (double)payout);
+        cmd.Parameters.AddWithValue("$status", status);
+        cmd.Parameters.AddWithValue("$soldAt", now);
+        cmd.Parameters.AddWithValue("$paidAt", payout == 0 ? now : DBNull.Value);
 
-        int updated = command.ExecuteNonQuery();
-        transaction.Commit();
-        return updated == 1;
+        int rows = cmd.ExecuteNonQuery();
+        tx.Commit();
+        return rows == 1;
     }
 
-    /// <summary>
-    /// Records a payout to the seller for a Sold ('Unpaid') item and changes Status to 'Paid'.
-    /// Prevents paying the same sale twice.
-    /// </summary>
-    public bool MarkAsPaid(int itemId, string paymentMethod)
+    public bool MarkAsPaid(int itemId, string method)
     {
-        using SqliteConnection connection = OpenConnection();
-        using SqliteTransaction transaction = connection.BeginTransaction();
-        using SqliteCommand command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText =
+        using SqliteConnection conn = GetConnection();
+        using SqliteTransaction tx = conn.BeginTransaction();
+        using SqliteCommand cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText =
             "UPDATE ConsignmentItems " +
             "SET Status = 'Paid', PaidAt = $paidAt, PaymentMethod = $method " +
             "WHERE ItemId = $id AND Status = 'Unpaid';";
 
-        command.Parameters.AddWithValue("$id", itemId);
-        command.Parameters.AddWithValue("$paidAt", DateTime.Now.ToString("MM/dd hh:mm tt"));
-        command.Parameters.AddWithValue("$method", paymentMethod.Trim());
+        cmd.Parameters.AddWithValue("$id", itemId);
+        cmd.Parameters.AddWithValue("$paidAt", DateTime.Now.ToString("MM/dd hh:mm tt"));
+        cmd.Parameters.AddWithValue("$method", method);
 
-        int updated = command.ExecuteNonQuery();
-        transaction.Commit();
-        return updated == 1;
+        int rows = cmd.ExecuteNonQuery();
+        tx.Commit();
+        return rows == 1;
     }
 
-    private static void SeedSampleRows(SqliteConnection connection, SqliteTransaction transaction)
+    private static void InsertStarterData(SqliteConnection conn, SqliteTransaction tx)
     {
         string now = DateTime.Now.ToString("MM/dd hh:mm tt");
         string yesterday = DateTime.Now.AddDays(-1).ToString("MM/dd hh:mm tt");
 
-        using SqliteCommand cmd = connection.CreateCommand();
-        cmd.Transaction = transaction;
-        cmd.CommandText = """
-            INSERT INTO ConsignmentItems (ItemCode, SellerName, SellerPhone, ItemName, Category, Price, CommissionRate, StoreCommission, SellerPayout, Status, SoldAt, PaidAt, PaymentMethod, CreatedAt) VALUES
-            ('CS-101', 'Maria Santos',  '555-0101', 'Leather Handbag', 'Accessories',  80.00, 20.00, 16.00, 64.00, 'Paid',      $yesterday, $yesterday, 'Cash',  $yesterday),
-            ('CS-102', 'James Carter',  '555-0102', 'Oak Side Table',  'Furniture',   110.00, 25.00, 27.50, 82.50, 'Paid',      $yesterday, $now,       'Check', $yesterday),
-            ('CS-103', 'Priya Patel',   '555-0103', 'Ceramic Vase',    'Home Decor',   10.05, 10.00,  1.01,  9.04, 'Unpaid',    $now,       NULL,       NULL,    $yesterday),
-            ('CS-104', 'Maria Santos',  '555-0101', 'Denim Jacket',    'Clothing',     50.00, 20.00, 10.00, 40.00, 'Unpaid',    $now,       NULL,       NULL,    $now),
-            ('CS-105', 'Tom Nguyen',    '555-0104', 'Mountain Bike',   'Sports',      250.00, 20.00, 50.00, 200.00, 'Available', NULL,      NULL,       NULL,    $now),
-            ('CS-106', 'James Carter',  '555-0102', 'Vintage Camera',  'Electronics',  65.00, 25.00, 16.25, 48.75, 'Available', NULL,      NULL,       NULL,    $now);
-            """;
-        cmd.Parameters.AddWithValue("$yesterday", yesterday);
+        using SqliteCommand cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText =
+            "INSERT INTO ConsignmentItems (ItemCode, SellerName, ItemName, Category, Price, CommissionRate, StoreCommission, SellerPayout, Status, SoldAt, PaidAt, PaymentMethod, CreatedAt) VALUES " +
+            "('CS-101', 'Maria Santos', 'Leather Handbag', 'Accessories', 80.00, 20.00, 16.00, 64.00, 'Paid', $y, $y, 'Cash', $y), " +
+            "('CS-102', 'James Carter', 'Oak Side Table', 'Furniture', 110.00, 25.00, 27.50, 82.50, 'Paid', $y, $now, 'Check', $y), " +
+            "('CS-103', 'Priya Patel', 'Ceramic Vase', 'Home Decor', 10.05, 10.00, 1.01, 9.04, 'Unpaid', $now, NULL, NULL, $y), " +
+            "('CS-104', 'Maria Santos', 'Denim Jacket', 'Clothing', 50.00, 20.00, 10.00, 40.00, 'Unpaid', $now, NULL, NULL, $now), " +
+            "('CS-105', 'Tom Nguyen', 'Mountain Bike', 'Sports', 250.00, 20.00, 50.00, 200.00, 'Available', NULL, NULL, NULL, $now), " +
+            "('CS-106', 'James Carter', 'Vintage Camera', 'Electronics', 65.00, 25.00, 16.25, 48.75, 'Available', NULL, NULL, NULL, $now);";
+
+        cmd.Parameters.AddWithValue("$y", yesterday);
         cmd.Parameters.AddWithValue("$now", now);
         cmd.ExecuteNonQuery();
     }

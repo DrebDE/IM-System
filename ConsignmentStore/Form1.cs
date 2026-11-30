@@ -1,128 +1,113 @@
 using System.Globalization;
-using Microsoft.Data.Sqlite;
 
 namespace ConsignmentStore;
 
-/// <summary>
-/// Single-screen Consignment Store & Payout System.
-/// Top: Store summary totals and search/status filter bar.
-/// Middle: Full-width read-only table of all consignment items.
-/// Bottom-Left: Add/Update/Delete item & seller form.
-/// Bottom-Right: Record sales and seller payouts.
-/// </summary>
 public partial class Form1 : Form
 {
     private static readonly CultureInfo UsCulture = CultureInfo.GetCultureInfo("en-US");
 
-    private readonly DatabaseHelper? _db;
-    private ConsignmentItem? _selectedItem;
-    private bool _suppressFilter;
+    private readonly DatabaseHelper? db;
+    private ConsignmentItem? selectedItem;
+    private bool isLoadingFilter;
 
-    /// <summary>Parameterless constructor so Visual Studio Form Designer can open Form1.</summary>
     public Form1()
     {
         InitializeComponent();
-        SetupDropdowns();
+        LoadDropdowns();
     }
 
-    public Form1(DatabaseHelper db)
+    public Form1(DatabaseHelper database)
         : this()
     {
-        _db = db;
-        LoadGrid();
+        db = database;
+        RefreshTable();
     }
 
-    private void SetupDropdowns()
+    private void LoadDropdowns()
     {
-        cmbCategory.Items.Clear();
         cmbCategory.Items.AddRange(new object[]
         {
-            "Accessories", "Clothing", "Electronics", "Furniture", "Home Decor", "Sports", "Other",
+            "Accessories", "Clothing", "Electronics", "Furniture", "Home Decor", "Sports", "Other"
         });
         cmbCategory.SelectedIndex = 0;
 
-        cmbPaymentMethod.Items.Clear();
         cmbPaymentMethod.Items.AddRange(new object[]
         {
-            "Cash", "Check", "Bank Transfer", "Zelle", "Venmo", "PayPal",
+            "Cash", "Check", "Bank Transfer", "Zelle", "Venmo", "PayPal"
         });
         cmbPaymentMethod.SelectedIndex = 0;
 
-        _suppressFilter = true;
-        cmbFilterStatus.Items.Clear();
+        isLoadingFilter = true;
         cmbFilterStatus.Items.AddRange(new object[]
         {
-            "All", "Available", "Unpaid", "Paid",
+            "All", "Available", "Unpaid", "Paid"
         });
         cmbFilterStatus.SelectedIndex = 0;
-        _suppressFilter = false;
+        isLoadingFilter = false;
     }
 
-    /// <summary>Loads matching records from SQLite into the DataGridView and updates summary totals.</summary>
-    private void LoadGrid()
+    private void RefreshTable()
     {
-        if (_db == null)
+        if (db == null)
         {
             return;
         }
 
-        string statusFilter = cmbFilterStatus.SelectedItem?.ToString() ?? "All";
-        List<ConsignmentItem> items = _db.GetItems(txtSearch.Text, statusFilter);
+        string status = cmbFilterStatus.SelectedItem?.ToString() ?? "All";
+        List<ConsignmentItem> rows = db.GetItems(txtSearch.Text, status);
 
         dgvItems.DataSource = null;
-        dgvItems.DataSource = items;
-        FormatGridColumns();
-        ColorRowsByStatus();
-        UpdateSummaryTotals();
+        dgvItems.DataSource = rows;
+
+        SetupColumns();
+        ApplyRowColors();
+        UpdateSummary();
         ClearFields();
     }
 
-    private void FormatGridColumns()
+    private void SetupColumns()
     {
         if (dgvItems.Columns.Count == 0)
         {
             return;
         }
 
-        // Rename headers cleanly and hide CreatedAt so the table stays clean and readable.
-        dgvItems.Columns["ItemId"]!.HeaderText = "ID";
+        dgvItems.Columns["ItemId"]!.Visible = false;
+        dgvItems.Columns["SoldAt"]!.Visible = false;
+        dgvItems.Columns["PaidAt"]!.Visible = false;
+
         dgvItems.Columns["ItemCode"]!.HeaderText = "Code";
         dgvItems.Columns["SellerName"]!.HeaderText = "Seller";
-        dgvItems.Columns["SellerPhone"]!.HeaderText = "Phone";
         dgvItems.Columns["ItemName"]!.HeaderText = "Item";
         dgvItems.Columns["Category"]!.HeaderText = "Category";
         dgvItems.Columns["Price"]!.HeaderText = "Price";
         dgvItems.Columns["CommissionRate"]!.HeaderText = "Rate";
         dgvItems.Columns["StoreCommission"]!.HeaderText = "Commission";
         dgvItems.Columns["SellerPayout"]!.HeaderText = "Payout";
-        dgvItems.Columns["SoldAt"]!.HeaderText = "Sold At";
-        dgvItems.Columns["PaidAt"]!.HeaderText = "Paid At";
         dgvItems.Columns["PaymentMethod"]!.HeaderText = "Method";
         dgvItems.Columns["Status"]!.HeaderText = "Status";
-        dgvItems.Columns["CreatedAt"]!.Visible = false;
 
-        FormatCurrencyColumn("Price");
-        FormatCurrencyColumn("StoreCommission");
-        FormatCurrencyColumn("SellerPayout");
+        SetCurrencyFormat("Price");
+        SetCurrencyFormat("StoreCommission");
+        SetCurrencyFormat("SellerPayout");
 
         DataGridViewColumn rateCol = dgvItems.Columns["CommissionRate"]!;
-        rateCol.DefaultCellStyle.Format = "0.00'%'";
+        rateCol.DefaultCellStyle.Format = "0.##'%'";
         rateCol.DefaultCellStyle.FormatProvider = UsCulture;
         rateCol.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
 
-        dgvItems.AutoResizeColumns(DataGridViewAutoSizeColumnsMode.AllCells);
+        dgvItems.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
     }
 
-    private void FormatCurrencyColumn(string columnName)
+    private void SetCurrencyFormat(string colName)
     {
-        DataGridViewColumn col = dgvItems.Columns[columnName]!;
+        DataGridViewColumn col = dgvItems.Columns[colName]!;
         col.DefaultCellStyle.Format = "C2";
         col.DefaultCellStyle.FormatProvider = UsCulture;
         col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
     }
 
-    /// <summary>Green text for Paid rows, red text for Unpaid (sold) rows, normal text for Available.</summary>
-    private void ColorRowsByStatus()
+    private void ApplyRowColors()
     {
         foreach (DataGridViewRow row in dgvItems.Rows)
         {
@@ -144,47 +129,46 @@ public partial class Form1 : Form
         }
     }
 
-    private void UpdateSummaryTotals()
+    private void UpdateSummary()
     {
-        if (_db == null)
+        if (db == null)
         {
             return;
         }
 
-        List<ConsignmentItem> allItems = _db.GetItems();
-        int availableCount = 0;
-        decimal totalSales = 0m;
-        decimal totalCommission = 0m;
-        decimal totalOwed = 0m;
+        List<ConsignmentItem> all = db.GetItems();
+        int available = 0;
+        decimal sales = 0m;
+        decimal commission = 0m;
+        decimal owed = 0m;
 
-        foreach (ConsignmentItem item in allItems)
+        foreach (ConsignmentItem item in all)
         {
             if (item.Status == "Available")
             {
-                availableCount++;
+                available++;
             }
             else
             {
-                totalSales += item.Price;
-                totalCommission += item.StoreCommission;
+                sales += item.Price;
+                commission += item.StoreCommission;
                 if (item.Status == "Unpaid")
                 {
-                    totalOwed += item.SellerPayout;
+                    owed += item.SellerPayout;
                 }
             }
         }
 
         lblSummary.Text =
-            $"Available: {availableCount}  |  Total Sales: {totalSales.ToString("C2", UsCulture)}  |  " +
-            $"Store Commission: {totalCommission.ToString("C2", UsCulture)}  |  Owed to Sellers: {totalOwed.ToString("C2", UsCulture)}";
+            $"Available: {available}  |  Total Sales: {sales.ToString("C2", UsCulture)}  |  " +
+            $"Store Commission: {commission.ToString("C2", UsCulture)}  |  Owed to Sellers: {owed.ToString("C2", UsCulture)}";
     }
 
-    /// <summary>Live calculation of Store Commission and Seller Payout as you type Price or Rate.</summary>
-    private void UpdateSplitPreview()
+    private void UpdatePreview()
     {
-        if (TryReadPriceAndRate(out decimal price, out decimal rate, showWarning: false))
+        if (TryGetPriceAndRate(out decimal price, out decimal rate, false))
         {
-            var (commission, payout) = DatabaseHelper.CalculateSplit(price, rate);
+            var (commission, payout) = DatabaseHelper.ComputeSplit(price, rate);
             lblSplitPreview.Text =
                 $"Commission: {commission.ToString("C2", UsCulture)}\n" +
                 $"Seller Payout: {payout.ToString("C2", UsCulture)}";
@@ -195,7 +179,7 @@ public partial class Form1 : Form
         }
     }
 
-    private bool TryReadPriceAndRate(out decimal price, out decimal rate, bool showWarning)
+    private bool TryGetPriceAndRate(out decimal price, out decimal rate, bool showErrors)
     {
         price = 0m;
         rate = 0m;
@@ -203,45 +187,36 @@ public partial class Form1 : Form
         string priceText = txtPrice.Text.Trim().TrimStart('$');
         if (!decimal.TryParse(priceText, NumberStyles.Number, UsCulture, out price) || price <= 0m || price * 100m != decimal.Truncate(price * 100m))
         {
-            if (showWarning)
+            if (showErrors)
             {
-                MessageBox.Show("Enter a valid price greater than $0.00 (max 2 decimal places).", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Enter a valid price greater than $0.00.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtPrice.Focus();
             }
-
             return false;
         }
 
         string rateText = txtRate.Text.Trim().TrimEnd('%');
         if (!decimal.TryParse(rateText, NumberStyles.Number, UsCulture, out rate) || rate < 0m || rate > 100m || rate * 100m != decimal.Truncate(rate * 100m))
         {
-            if (showWarning)
+            if (showErrors)
             {
-                MessageBox.Show("Enter a commission rate between 0% and 100% (max 2 decimal places).", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Enter a commission rate between 0% and 100%.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtRate.Focus();
             }
-
             return false;
         }
 
         return true;
     }
 
-    private bool ValidateAllInputs(out ConsignmentItem item)
+    private bool ReadFormInputs(out ConsignmentItem item)
     {
         item = new ConsignmentItem();
 
         if (string.IsNullOrWhiteSpace(txtSellerName.Text))
         {
-            MessageBox.Show("Please enter the seller's name.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show("Please enter the seller name.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtSellerName.Focus();
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(txtItemCode.Text))
-        {
-            MessageBox.Show("Please enter a unique item code (e.g. CS-107).", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            txtItemCode.Focus();
             return false;
         }
 
@@ -252,14 +227,13 @@ public partial class Form1 : Form
             return false;
         }
 
-        if (!TryReadPriceAndRate(out decimal price, out decimal rate, showWarning: true))
+        if (!TryGetPriceAndRate(out decimal price, out decimal rate, true))
         {
             return false;
         }
 
         item.ItemCode = txtItemCode.Text.Trim();
         item.SellerName = txtSellerName.Text.Trim();
-        item.SellerPhone = txtPhone.Text.Trim();
         item.ItemName = txtItemName.Text.Trim();
         item.Category = cmbCategory.SelectedItem?.ToString() ?? "Other";
         item.Price = price;
@@ -269,39 +243,36 @@ public partial class Form1 : Form
 
     private void ClearFields()
     {
-        _selectedItem = null;
+        selectedItem = null;
         dgvItems.ClearSelection();
 
+        txtItemCode.Text = db != null ? db.GetNextItemCode() : "CS-101";
         txtSellerName.Clear();
-        txtItemCode.Clear();
-        txtPhone.Clear();
         txtItemName.Clear();
-        if (cmbCategory.Items.Count > 0) cmbCategory.SelectedIndex = 0;
+        cmbCategory.SelectedIndex = 0;
         txtPrice.Clear();
         txtRate.Text = "20";
 
-        SetInputFieldsReadOnly(false);
-        lblSelectedInfo.Text = "Click a row in the table above to mark an Available item as Sold, or pay an Unpaid seller.";
-        UpdateSplitPreview();
-        UpdateButtonStates();
+        SetFieldsEditable(true);
+        lblSelectedInfo.Text = "Click a row above to sell an Available item or pay an Unpaid seller.";
+        UpdatePreview();
+        UpdateButtons();
     }
 
-    private void SetInputFieldsReadOnly(bool readOnly)
+    private void SetFieldsEditable(bool editable)
     {
-        txtSellerName.ReadOnly = readOnly;
-        txtItemCode.ReadOnly = readOnly;
-        txtPhone.ReadOnly = readOnly;
-        txtItemName.ReadOnly = readOnly;
-        cmbCategory.Enabled = !readOnly;
-        txtPrice.ReadOnly = readOnly;
-        txtRate.ReadOnly = readOnly;
+        txtSellerName.ReadOnly = !editable;
+        txtItemName.ReadOnly = !editable;
+        cmbCategory.Enabled = editable;
+        txtPrice.ReadOnly = !editable;
+        txtRate.ReadOnly = !editable;
     }
 
-    private void UpdateButtonStates()
+    private void UpdateButtons()
     {
-        bool isNew = _selectedItem == null;
-        bool isAvailable = _selectedItem != null && _selectedItem.Status == "Available";
-        bool isUnpaid = _selectedItem != null && _selectedItem.Status == "Unpaid";
+        bool isNew = selectedItem == null;
+        bool isAvailable = selectedItem != null && selectedItem.Status == "Available";
+        bool isUnpaid = selectedItem != null && selectedItem.Status == "Unpaid";
 
         btnAdd.Enabled = isNew;
         btnUpdate.Enabled = isAvailable;
@@ -311,11 +282,9 @@ public partial class Form1 : Form
         cmbPaymentMethod.Enabled = isUnpaid;
     }
 
-    // ===== Event Handlers =====
-
     private void PriceOrRate_TextChanged(object? sender, EventArgs e)
     {
-        UpdateSplitPreview();
+        UpdatePreview();
     }
 
     private void DgvItems_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -325,10 +294,9 @@ public partial class Form1 : Form
             return;
         }
 
-        _selectedItem = item;
-        txtSellerName.Text = item.SellerName;
+        selectedItem = item;
         txtItemCode.Text = item.ItemCode;
-        txtPhone.Text = item.SellerPhone;
+        txtSellerName.Text = item.SellerName;
         txtItemName.Text = item.ItemName;
         cmbCategory.SelectedItem = cmbCategory.Items.Contains(item.Category) ? item.Category : "Other";
         txtPrice.Text = item.Price.ToString("0.00", UsCulture);
@@ -339,94 +307,74 @@ public partial class Form1 : Form
             cmbPaymentMethod.SelectedItem = item.PaymentMethod;
         }
 
-        // Only Available items can be edited; Sold (Unpaid) and Paid records stay locked.
-        SetInputFieldsReadOnly(item.Status != "Available");
+        SetFieldsEditable(item.Status == "Available");
+
+        string timeInfo = item.Status == "Paid" ? $"Paid: {item.PaidAt}"
+                        : item.Status == "Unpaid" ? $"Sold: {item.SoldAt}"
+                        : "Available for sale";
+
         lblSelectedInfo.Text =
-            $"Selected: {item.ItemCode} - {item.ItemName} ({item.SellerName})\n" +
-            $"Status: {item.Status}  |  Seller Payout: {item.SellerPayout.ToString("C2", UsCulture)}";
-        UpdateSplitPreview();
-        UpdateButtonStates();
+            $"{item.ItemCode} - {item.ItemName} ({item.SellerName})\n" +
+            $"{timeInfo}  |  Payout: {item.SellerPayout.ToString("C2", UsCulture)}";
+
+        UpdatePreview();
+        UpdateButtons();
     }
 
     private void BtnAdd_Click(object? sender, EventArgs e)
     {
-        if (_db == null || !ValidateAllInputs(out ConsignmentItem item))
+        if (db == null || !ReadFormInputs(out ConsignmentItem item))
         {
             return;
         }
 
         try
         {
-            _db.AddItem(item);
-            LoadGrid();
-        }
-        catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
-        {
-            MessageBox.Show($"Item code '{item.ItemCode}' is already in use. Please enter a different code.",
-                "Duplicate Item Code", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            txtItemCode.Focus();
-            txtItemCode.SelectAll();
+            db.AddItem(item);
+            RefreshTable();
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Could not add item:\n" + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("Error adding item: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
     private void BtnUpdate_Click(object? sender, EventArgs e)
     {
-        if (_db == null || _selectedItem == null || !ValidateAllInputs(out ConsignmentItem updated))
+        if (db == null || selectedItem == null || !ReadFormInputs(out ConsignmentItem item))
         {
             return;
         }
 
-        updated.ItemId = _selectedItem.ItemId;
-        try
+        item.ItemId = selectedItem.ItemId;
+        if (!db.UpdateItem(item))
         {
-            if (!_db.UpdateItem(updated))
-            {
-                MessageBox.Show("Only Available items can be updated.", "Cannot Update", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
+            MessageBox.Show("Only Available items can be updated.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
 
-            LoadGrid();
-        }
-        catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
-        {
-            MessageBox.Show($"Item code '{updated.ItemCode}' is already in use. Please enter a different code.",
-                "Duplicate Item Code", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            txtItemCode.Focus();
-            txtItemCode.SelectAll();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show("Could not update item:\n" + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
+        RefreshTable();
     }
 
     private void BtnDelete_Click(object? sender, EventArgs e)
     {
-        if (_db == null || _selectedItem == null)
+        if (db == null || selectedItem == null)
         {
             return;
         }
 
-        DialogResult answer = MessageBox.Show(
-            $"Delete available item '{_selectedItem.ItemCode} - {_selectedItem.ItemName}'?",
+        DialogResult confirm = MessageBox.Show(
+            $"Delete {selectedItem.ItemCode} - {selectedItem.ItemName}?",
             "Confirm Delete",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question);
 
-        if (answer != DialogResult.Yes)
+        if (confirm != DialogResult.Yes)
         {
             return;
         }
 
-        if (!_db.DeleteItem(_selectedItem.ItemId))
-        {
-            MessageBox.Show("Only Available items can be deleted (sold records are preserved).", "Cannot Delete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-
-        LoadGrid();
+        db.DeleteItem(selectedItem.ItemId);
+        RefreshTable();
     }
 
     private void BtnClear_Click(object? sender, EventArgs e)
@@ -437,85 +385,77 @@ public partial class Form1 : Form
 
     private void BtnMarkSold_Click(object? sender, EventArgs e)
     {
-        if (_db == null || _selectedItem == null)
+        if (db == null || selectedItem == null || !TryGetPriceAndRate(out decimal price, out decimal rate, true))
         {
             return;
         }
 
-        if (!TryReadPriceAndRate(out decimal actualPrice, out decimal rate, showWarning: true))
+        var (commission, payout) = DatabaseHelper.ComputeSplit(price, rate);
+        string msg =
+            $"Mark {selectedItem.ItemCode} ({selectedItem.ItemName}) as Sold?\n\n" +
+            $"Sale Price: {price.ToString("C2", UsCulture)}\n" +
+            $"Store Commission ({rate:0.##}%): {commission.ToString("C2", UsCulture)}\n" +
+            $"Seller Payout: {payout.ToString("C2", UsCulture)}";
+
+        if (MessageBox.Show(msg, "Confirm Sale", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
         {
             return;
         }
 
-        var (commission, payout) = DatabaseHelper.CalculateSplit(actualPrice, rate);
-        string message =
-            $"Confirm recording this sale?\n\n" +
-            $"Item: {_selectedItem.ItemCode} - {_selectedItem.ItemName}\n" +
-            $"Seller: {_selectedItem.SellerName}\n" +
-            $"Sale Price: {actualPrice.ToString("C2", UsCulture)}\n" +
-            $"Commission ({rate:0.##}%): {commission.ToString("C2", UsCulture)}\n" +
-            $"Seller Payout Owed: {payout.ToString("C2", UsCulture)}";
-
-        if (MessageBox.Show(message, "Confirm Sale", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        if (!db.MarkAsSold(selectedItem.ItemId, price, rate))
         {
-            return;
+            MessageBox.Show("This item is already sold.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
-        if (!_db.MarkAsSold(_selectedItem.ItemId, actualPrice, rate))
-        {
-            MessageBox.Show("This item has already been sold.", "Already Sold", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-
-        LoadGrid();
+        RefreshTable();
     }
 
     private void BtnMarkPaid_Click(object? sender, EventArgs e)
     {
-        if (_db == null || _selectedItem == null)
+        if (db == null || selectedItem == null)
         {
             return;
         }
 
         string method = cmbPaymentMethod.SelectedItem?.ToString() ?? "Cash";
-        string message =
-            $"Confirm recording seller payout?\n\n" +
-            $"Seller: {_selectedItem.SellerName}\n" +
-            $"Item: {_selectedItem.ItemCode} - {_selectedItem.ItemName}\n" +
-            $"Payout Amount: {_selectedItem.SellerPayout.ToString("C2", UsCulture)}\n" +
-            $"Payment Method: {method}";
+        string msg =
+            $"Record payout for {selectedItem.SellerName}?\n\n" +
+            $"Item: {selectedItem.ItemCode} - {selectedItem.ItemName}\n" +
+            $"Amount: {selectedItem.SellerPayout.ToString("C2", UsCulture)}\n" +
+            $"Method: {method}";
 
-        if (MessageBox.Show(message, "Confirm Payout", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+        if (MessageBox.Show(msg, "Confirm Payout", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
         {
             return;
         }
 
-        if (!_db.MarkAsPaid(_selectedItem.ItemId, method))
+        if (!db.MarkAsPaid(selectedItem.ItemId, method))
         {
-            MessageBox.Show("This sale has already been paid out.", "Already Paid", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show("This item is already paid out.", "Notice", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
-        LoadGrid();
+        RefreshTable();
     }
 
     private void BtnSearch_Click(object? sender, EventArgs e)
     {
-        LoadGrid();
+        RefreshTable();
     }
 
     private void BtnShowAll_Click(object? sender, EventArgs e)
     {
-        _suppressFilter = true;
+        isLoadingFilter = true;
         txtSearch.Clear();
         cmbFilterStatus.SelectedIndex = 0;
-        _suppressFilter = false;
-        LoadGrid();
+        isLoadingFilter = false;
+        RefreshTable();
     }
 
     private void CmbFilterStatus_SelectedIndexChanged(object? sender, EventArgs e)
     {
-        if (!_suppressFilter)
+        if (!isLoadingFilter)
         {
-            LoadGrid();
+            RefreshTable();
         }
     }
 
@@ -524,21 +464,7 @@ public partial class Form1 : Form
         if (e.KeyCode == Keys.Enter)
         {
             e.SuppressKeyPress = true;
-            LoadGrid();
+            RefreshTable();
         }
-    }
-
-    private void LnkDbPath_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
-    {
-        if (_db == null)
-        {
-            return;
-        }
-
-        MessageBox.Show(
-            "SQLite Database File:\n\n" + _db.DatabasePath,
-            "Database Location",
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Information);
     }
 }
